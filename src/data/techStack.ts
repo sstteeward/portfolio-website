@@ -41,6 +41,16 @@ export const TECH_STACK: TechCategory[] = [
     ],
   },
   {
+    title: "AI & Automation",
+    icon: "",
+    items: [
+      { name: "AI Training" },
+      { name: "Prompt Refinement" },
+      { name: "Data Annotation" },
+      { name: "Workflow Automation" },
+    ],
+  },
+  {
     title: "Tools & Others",
     icon: "",
     items: [

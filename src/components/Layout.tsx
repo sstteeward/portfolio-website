@@ -1,100 +1,273 @@
-import React, { useState } from 'react';
-import { Menu, X, Github, Linkedin, Mail, ArrowUp } from 'lucide-react';
-import DesktopNav from './Navigation/DesktopNav';
-import MobileNav from './Navigation/MobileNav';
-import ScrollProgress from './ui/ScrollProgress';
-import ScrollToTop from './ui/ScrollToTop';
-import { useActiveSection } from '../hooks/useActiveSection';
-import { NAV_LINKS } from '../data/navLinks';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
+import { motion } from 'motion/react';
+import { Download } from 'lucide-react';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+import { findScrollable, useStageGestures } from '../hooks/useStageGestures';
+import type { Direction } from '../hooks/useStageGestures';
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const activeSection = useActiveSection(NAV_LINKS.map(l => l.path));
+export interface Stage {
+  id: string;
+  label: string;
+  anchors?: string[];
+  content: ReactNode;
+}
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
-    e.preventDefault();
-    setIsMenuOpen(false);
-    const element = document.getElementById(path);
-    if (element) {
-      window.scrollTo({
-        top: element.offsetTop - 80,
-        behavior: 'smooth'
-      });
+interface Selection {
+  index: number;
+  anchor: string;
+  focus: boolean;
+}
+
+type HistoryMode = 'push' | 'replace' | 'restore';
+
+const stageDuration = 720;
+const crossfadeDuration = 120;
+const stageTransition = { duration: stageDuration / 1000, ease: [0.16, 1, 0.3, 1] as const };
+const instant = { duration: 0 };
+
+function indexForAnchor(stages: readonly Stage[], anchor: string) {
+  return stages.findIndex(stage => stage.id === anchor || stage.anchors?.includes(anchor));
+}
+
+export default function Layout({ stages }: { stages: readonly Stage[] }) {
+  const reduced = useReducedMotion();
+  const frame = useRef<HTMLDivElement>(null);
+  const navigation = useRef<HTMLElement>(null);
+  const panels = useRef<(HTMLElement | null)[]>([]);
+  const links = useRef<(HTMLAnchorElement | null)[]>([]);
+  const moving = useRef(false);
+  const pending = useRef<{ anchor: string; historyMode: HistoryMode; focus: boolean } | null>(null);
+  const [outgoing, setOutgoing] = useState<number | null>(null);
+  const [underlineBounds, setUnderlineBounds] = useState<{ x: number; width: number }[]>([]);
+  const [selection, setSelection] = useState<Selection>(() => {
+    const anchor = window.location.hash.slice(1);
+    const index = indexForAnchor(stages, anchor);
+    return { index: Math.max(0, index), anchor: index === -1 ? stages[0].id : anchor, focus: false };
+  });
+  const current = useRef(selection);
+
+  const getPanel = useCallback(() => panels.current[current.current.index], []);
+
+  const isMoving = useCallback(() => moving.current, []);
+
+  const select = useCallback((anchor: string, historyMode: HistoryMode, focus = false) => {
+    const index = indexForAnchor(stages, anchor);
+    if (index === -1) return;
+
+    // Finish the current pair of layers before honoring the latest explicit destination.
+    if (moving.current) {
+      if (historyMode !== 'replace') pending.current = { anchor, historyMode, focus };
+      return;
     }
+    const previous = current.current.index !== index ? current.current.index : null;
+    const next = {
+      index,
+      anchor,
+      focus: focus || (index !== current.current.index && !!getPanel()?.contains(document.activeElement)),
+    };
+    moving.current = previous !== null;
+    setOutgoing(previous);
+    current.current = next;
+    setSelection(next);
+
+    const hash = `#${anchor}`;
+    if (historyMode === 'push' && location.hash !== hash) history.pushState(null, '', hash);
+    if (historyMode === 'replace' && location.hash !== hash) history.replaceState(null, '', hash);
+  }, [getPanel, stages]);
+
+  const duration = reduced ? crossfadeDuration : stageDuration;
+  useLayoutEffect(() => {
+    if (outgoing === null) return;
+    const timer = window.setTimeout(() => {
+      moving.current = false;
+      setOutgoing(null);
+      const destination = pending.current;
+      pending.current = null;
+      if (destination) select(destination.anchor, destination.historyMode, destination.focus);
+    }, duration);
+    return () => window.clearTimeout(timer);
+  }, [selection, outgoing, duration, select]);
+
+  const step = useCallback((direction: Direction) => {
+    const stage = stages[current.current.index + direction];
+    if (stage) select(stage.id, 'replace');
+  }, [select, stages]);
+
+  useStageGestures(frame, getPanel, step, isMoving);
+
+  useLayoutEffect(() => {
+    const nav = navigation.current;
+    if (!nav) return;
+
+    const updateBounds = () => {
+      setUnderlineBounds(links.current.map(link => ({ x: link?.offsetLeft ?? 0, width: link?.offsetWidth ?? 0 })));
+    };
+    const observer = new ResizeObserver(updateBounds);
+    observer.observe(nav);
+    links.current.forEach(link => { if (link) observer.observe(link); });
+    updateBounds();
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const restore = () => {
+      const anchor = window.location.hash.slice(1) || stages[0].id;
+      // A history traversal can emit both popstate and hashchange.
+      if (anchor !== current.current.anchor || pending.current) select(anchor, 'restore');
+    };
+    window.addEventListener('popstate', restore);
+    window.addEventListener('hashchange', restore);
+    return () => {
+      window.removeEventListener('popstate', restore);
+      window.removeEventListener('hashchange', restore);
+    };
+  }, [select, stages]);
+
+  useLayoutEffect(() => {
+    const panel = panels.current[selection.index];
+    const target = document.getElementById(selection.anchor);
+    if (!panel || !target) return;
+
+    if (target === panel) panel.scrollTop = 0;
+    else {
+      // Layout coordinates stay stable while the stage is scaled and translated.
+      let offset = 0;
+      for (let node: HTMLElement | null = target; node && node !== panel; node = node.offsetParent as HTMLElement | null) {
+        offset += node.offsetTop;
+      }
+      panel.scrollTop = offset - 12;
+    }
+    if (selection.focus) target.focus({ preventScroll: true });
+  }, [selection]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (frame.current?.querySelector('dialog[open]')) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+      const navIndex = links.current.findIndex(link => link === event.target);
+      const direction = event.key === 'ArrowDown' || event.key === 'PageDown' ? 1
+        : event.key === 'ArrowUp' || event.key === 'PageUp' ? -1 : 0;
+
+      if (navIndex !== -1 && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? stages.length - 1
+          : navIndex + (event.key === 'ArrowLeft' ? -1 : 1);
+        event.preventDefault();
+        if (event.repeat || !stages[next]) return;
+        links.current[next]?.focus({ preventScroll: true });
+        select(stages[next].id, 'push');
+        return;
+      }
+
+      const panel = getPanel();
+      if (!direction || !panel) return;
+      event.preventDefault();
+
+      if (moving.current) return;
+      const scroller = findScrollable(event.target, panel, direction);
+      if (scroller) {
+        const distance = event.key.startsWith('Page') ? scroller.clientHeight * 0.85 : 48;
+        scroller.scrollTop += direction * distance;
+      } else if (!event.repeat) {
+        step(direction);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [getPanel, select, stages, step]);
+
+  const onLinkClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (!link || link.hasAttribute('download')) return;
+    const anchor = link.hash.slice(1);
+    if (indexForAnchor(stages, anchor) === -1) return;
+    event.preventDefault();
+    select(anchor, 'push', !link.closest('.stage-navigation'));
   };
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const underline = underlineBounds[selection.index];
 
   return (
-    <div className="flex min-h-screen flex-col font-sans bg-[#FAFAFA]">
-      <ScrollProgress />
-      
-      <header className="fixed top-0 left-0 right-0 z-50 border-b border-[#E5E5E5] bg-[#FFFFFF]/90 backdrop-blur-md transition-colors">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
-          <a href="#home" onClick={(e) => handleNavClick(e, 'home')} className="text-xl font-bold tracking-tighter shrink-0 transition-colors text-[#111111] hover:text-[#000000]">
-            sstteward
+    <div ref={frame} className="portfolio-frame" onClick={onLinkClick}
+      style={{ '--stage-duration': `${duration}ms` } as CSSProperties}>
+      <header className="portfolio-header">
+        <motion.div
+          className="stage-progress"
+          role="progressbar"
+          aria-label="Portfolio section"
+          aria-valuemin={0}
+          aria-valuemax={stages.length}
+          aria-valuenow={selection.index + 1}
+          initial={false}
+          animate={{ transform: `scaleX(${(selection.index + 1) / stages.length})` }}
+          transition={reduced ? instant : stageTransition}
+        />
+        <a
+          className="portfolio-skip"
+          href={`#${stages[selection.index].id}`}
+          onClick={event => {
+            event.preventDefault();
+            getPanel()?.focus({ preventScroll: true });
+          }}
+        >
+          Skip to content
+        </a>
+        <div className="portfolio-header-inner">
+          <a className="portfolio-brand" href="#home">sstteward<span aria-hidden="true">.</span></a>
+          <nav ref={navigation} aria-label="Portfolio stages" className="stage-navigation">
+            {stages.map((stage, index) => (
+              <a
+                key={stage.id}
+                ref={element => { links.current[index] = element; }}
+                href={`#${stage.id}`}
+                aria-current={index === selection.index ? 'location' : undefined}
+              >
+                <span aria-hidden="true" className="stage-number">{String(index + 1).padStart(2, '0')}</span>
+                {stage.label}
+              </a>
+            ))}
+            {underline && (
+              <motion.span
+                className="stage-underline"
+                aria-hidden="true"
+                initial={false}
+                animate={{ transform: `translate3d(${underline.x}px, 0, 0) scaleX(${underline.width})` }}
+                transition={reduced ? instant : stageTransition}
+              />
+            )}
+          </nav>
+          <a href="#" download="Steward-Humiwat-Resume.pdf" className="portfolio-resume portfolio-text-link">
+            Resume <Download aria-hidden="true" size={15} />
           </a>
-
-          <DesktopNav activeSection={activeSection} onNavClick={handleNavClick} />
-
-          {/* Mobile Nav Toggle */}
-          <button
-            className="text-[#111111] md:hidden p-2 rounded-md hover:bg-[#F5F5F5] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
-          >
-            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
         </div>
-
-        <MobileNav isOpen={isMenuOpen} activeSection={activeSection} onNavClick={handleNavClick} />
       </header>
 
-      <main className="flex-1 pt-20">{children}</main>
-
-      <footer className="mt-24 border-t border-[#E5E5E5] bg-[#FFFFFF] text-[#111111]">
-        <div className="mx-auto max-w-7xl px-6 py-12">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-            <div className="flex flex-col items-center md:items-start gap-1">
-              <span className="text-2xl font-bold tracking-tighter text-[#111111]" style={{fontFamily: "'Dancing Script', cursive"}}>
-                sstteward
-              </span>
-              <p className="text-sm text-[#737373]">Building digital experiences.</p>
-            </div>
-            
-            <div className="flex flex-wrap items-center justify-center gap-6 text-sm font-medium">
-              {NAV_LINKS.map(link => (
-                <a key={link.path} href={`#${link.path}`} onClick={(e) => handleNavClick(e, link.path)} className="text-[#555555] hover:text-[#111111] transition-colors">
-                  {link.name}
-                </a>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-3">
-              <a href="https://github.com/sstteeward" target="_blank" rel="noopener noreferrer" className="p-2.5 rounded-full border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-white transition-all shadow-xs" aria-label="GitHub">
-                <Github className="h-4 w-4" />
-              </a>
-              <a href="https://www.linkedin.com/in/steward-humiwat-a7a324334/" target="_blank" rel="noopener noreferrer" className="p-2.5 rounded-full border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-white transition-all shadow-xs" aria-label="LinkedIn">
-                <Linkedin className="h-4 w-4" />
-              </a>
-              <a href="mailto:stewardhumiwat@gmail.com" className="p-2.5 rounded-full border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-white transition-all shadow-xs" aria-label="Email">
-                <Mail className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-          
-          <div className="mt-12 pt-8 border-t border-[#E5E5E5] flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#737373]">
-            <p>© {new Date().getFullYear()} Steward Humiwat. All rights reserved.</p>
-            <button onClick={scrollToTop} className="flex items-center gap-2 hover:text-[#111111] transition-colors font-medium cursor-pointer">
-              Back to top <ArrowUp className="h-3 w-3" />
-            </button>
-          </div>
-        </div>
-      </footer>
-      
-      <ScrollToTop />
+      <main className="portfolio-main" data-direction={outgoing !== null && selection.index < outgoing ? 'up' : 'down'}>
+        {stages.map((stage, index) => {
+          const active = index === selection.index;
+          return (
+            <section
+              key={stage.id}
+              ref={element => { panels.current[index] = element; }}
+              id={stage.id}
+              aria-labelledby={`${stage.id}-title`}
+              data-active={active}
+              data-phase={active && outgoing !== null ? 'enter' : index === outgoing ? 'exit' : undefined}
+              inert={!active}
+              tabIndex={active ? 0 : -1}
+              className="portfolio-panel"
+            >
+              <div className="portfolio-content">
+                {stage.content}
+              </div>
+            </section>
+          );
+        })}
+      </main>
     </div>
   );
 }

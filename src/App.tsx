@@ -3,31 +3,21 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { BrowserRouter as Router } from 'react-router-dom';
 import Layout from './components/Layout';
-import Home from './pages/Home';
+import type { Stage } from './components/Layout';
+import Hero from './components/sections/Hero';
+import AboutStage from './pages/Home';
 import Projects from './pages/Projects';
-import Feedback from './components/sections/Feedback';
 import Contact from './pages/Contact';
+import './portfolio.css';
+
+const stages: Stage[] = [
+  { id: 'home', label: 'Intro', content: <Hero /> },
+  { id: 'projects', label: 'Work', content: <Projects /> },
+  { id: 'about', label: 'About', anchors: ['education', 'skills-experience'], content: <AboutStage /> },
+  { id: 'contact', label: 'Contact', content: <Contact /> },
+];
 
 export default function App() {
-  return (
-    <Router>
-      <Layout>
-        <div id="home">
-          <Home />
-        </div>
-        <div id="projects">
-          <Projects />
-        </div>
-        <div id="feedback">
-          <Feedback />
-        </div>
-        <div id="contact">
-          <Contact />
-        </div>
-      </Layout>
-    </Router>
-  );
+  return <Layout stages={stages} />;
 }
-
