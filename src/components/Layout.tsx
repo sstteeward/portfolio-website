@@ -240,8 +240,8 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
               />
             )}
           </nav>
-          <a href="#" download="Steward-Humiwat-Resume.pdf" className="portfolio-resume portfolio-text-link">
-            Resume <Download aria-hidden="true" size={15} />
+          <a href={`${import.meta.env.BASE_URL}Steward-Humiwat-Resume.pdf`} download="Steward-Humiwat-Resume.pdf" aria-label="Download résumé (PDF)" className="portfolio-resume portfolio-text-link">
+            Résumé <Download aria-hidden="true" size={15} />
           </a>
         </div>
       </header>

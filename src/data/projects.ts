@@ -17,13 +17,21 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
-    title: 'SIL Monitoring System',
-    desc: 'A full-stack student internship and laboratory (SIL) monitoring system built as my Software Engineering capstone. Tracks student progress, manages submissions, and provides dashboards for coordinators and admins.',
+    title: 'Digital Industry Training Monitoring System',
+    desc: 'Built in 2026 for Asian College of Science and Technology. The platform digitizes internship time records, verifies clock-in and clock-out locations, tracks student progress, and lets company supervisors submit evaluations online. Five user roles have distinct access permissions.',
     tech: ['React', 'JavaScript', 'CSS', 'Supabase'],
     link: '#',
     github: '#',
     color: 'from-neutral-500/10 to-transparent',
     image: silMonitoringImg,
+  },
+  {
+    title: 'SnapSort – Screenshot Organizer',
+    desc: 'A mobile app I built in 2026 to organize screenshots from the photo library into categories. It stores screenshot details on the device with SQLite and supports search by title, tag, note, or category.',
+    tech: ['React Native', 'Expo', 'SQLite'],
+    link: '#',
+    github: '#',
+    color: 'from-neutral-500/10 to-transparent',
   },
   {
     title: 'Asian College EIS',

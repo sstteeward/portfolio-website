@@ -6,7 +6,7 @@ export interface CertificationGroup {
   icon: LucideIcon;
   items: {
     title: string;
-    issuer: string;
+    issuer?: string;
   }[];
 }
 
@@ -23,7 +23,7 @@ export const CERTIFICATIONS: CertificationGroup[] = [
     category: 'Certificates of Internship',
     icon: Briefcase,
     items: [
-      { title: 'IT Support Internship', issuer: 'ECE Contact Center' },
+      { title: 'IT Support Internship', issuer: 'ECE Contact Centers' },
       { title: 'Junior Associates / Web Developer', issuer: 'Sites at Scale' },
     ],
   },
@@ -41,6 +41,7 @@ export const CERTIFICATIONS: CertificationGroup[] = [
     icon: Award,
     items: [
       { title: 'Content Optimization Certificate', issuer: 'Surfer' },
+      { title: 'Digital Forensics Examiner Certificate' },
       { title: 'Certificate of Completion – OOPs in Java', issuer: 'Course Certificate' },
     ],
   },

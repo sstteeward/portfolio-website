@@ -6,7 +6,8 @@ import ViewerCounter from '../components/ui/ViewerCounter';
 import { CONTACT_LINKS } from '../data/contact';
 
 const email = CONTACT_LINKS.find(link => link.title === 'EMAIL')!;
-const socialLinks = CONTACT_LINKS.filter(link => link.title === 'LINKEDIN' || link.title === 'GITHUB');
+const socialLabels: Record<string, string> = { LINKEDIN: 'LinkedIn', GITHUB: 'GitHub', FACEBOOK: 'Facebook' };
+const socialLinks = CONTACT_LINKS.filter(link => link.title in socialLabels);
 
 export default function Contact() {
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'sending' | 'success' | 'unconfirmed' | 'rejected' | 'invalid'>('idle');
@@ -73,17 +74,17 @@ export default function Contact() {
             </div>
             <div>
               <dt>Location</dt>
-              <dd>San Miguel Bacong, Negros Oriental, Philippines</dd>
+              <dd>San Miguel, Bacong, Negros Oriental, Philippines</dd>
             </div>
             <div>
               <dt>Phone</dt>
-              <dd><a href="tel:09659080925" className="portfolio-text-link">09659080925</a></dd>
+              <dd><a href="tel:+639659080925" className="portfolio-text-link">0965 908 0925</a></dd>
             </div>
           </dl>
           <div className="portfolio-inline-nav">
             {socialLinks.map(link => (
               <a key={link.title} href={link.href} className="portfolio-text-link" target="_blank" rel="noopener noreferrer">
-                {link.title === 'GITHUB' ? 'GitHub' : 'LinkedIn'} <ArrowUpRight aria-hidden="true" size={15} />
+                {socialLabels[link.title]} <ArrowUpRight aria-hidden="true" size={15} />
               </a>
             ))}
           </div>

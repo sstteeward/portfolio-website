@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, Code2 } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PROJECTS } from '../data/projects';
 import type { Project } from '../data/projects';
@@ -10,9 +10,11 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 function ProjectPreview({ project }: { project: Project }) {
   return (
     <>
-      <div className="work-image">
-        {project.image ? <img src={project.image} alt={`${project.title} preview`} loading="lazy" /> : <Code2 aria-hidden="true" />}
-      </div>
+      {project.image && (
+        <div className="work-image">
+          <img src={project.image} alt={`${project.title} preview`} loading="lazy" />
+        </div>
+      )}
       <ul className="work-technologies" aria-label="Technologies Used">
         {project.tech.map(technology => <li key={technology}>{technology}</li>)}
       </ul>
@@ -31,7 +33,7 @@ export default function Projects() {
       <div className="portfolio-heading">
         <p className="portfolio-eyebrow" data-reveal="eyebrow">Portfolio</p>
         <ScrollReveal as="h2" id="projects-title">Selected Works</ScrollReveal>
-        <ScrollReveal>A showcase of things I've built. From web apps to interactive UI designs.</ScrollReveal>
+        <ScrollReveal>Web and mobile projects, from internship monitoring to screenshot organization.</ScrollReveal>
       </div>
 
       <div className="work-layout">

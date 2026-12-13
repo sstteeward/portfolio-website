@@ -21,6 +21,8 @@ export const TECH_STACK: TechCategory[] = [
       { name: "CSS", iconName: "css3", proficiency: 90, yearsOfExperience: "3+ years" },
       { name: "JavaScript", iconName: "javascript", proficiency: 85, yearsOfExperience: "2+ years" },
       { name: "React", iconName: "react", proficiency: 80, yearsOfExperience: "1+ years" },
+      { name: "TypeScript" },
+      { name: "React Native" },
     ],
   },
   {
@@ -28,7 +30,6 @@ export const TECH_STACK: TechCategory[] = [
     icon: "",
     items: [
       { name: "PHP", iconName: "php", proficiency: 75, yearsOfExperience: "2+ years" },
-      { name: "Java", iconName: "java", proficiency: 70, yearsOfExperience: "1+ years" },
       { name: "Node.js", iconName: "nodedotjs", proficiency: 65, yearsOfExperience: "< 1 year" },
     ],
   },
@@ -38,6 +39,8 @@ export const TECH_STACK: TechCategory[] = [
     items: [
       { name: "MySQL", iconName: "mysql", proficiency: 85, yearsOfExperience: "2+ years" },
       { name: "Supabase", iconName: "supabase", proficiency: 75, yearsOfExperience: "1+ years" },
+      { name: "PostgreSQL" },
+      { name: "SQLite" },
     ],
   },
   {
@@ -54,12 +57,26 @@ export const TECH_STACK: TechCategory[] = [
     title: "Tools & Others",
     icon: "",
     items: [
-      { name: "Git", iconName: "git", proficiency: 85 },
+      { name: "Webflow" },
+      { name: "GHL" },
       { name: "GitHub", iconName: "github", proficiency: 90 },
       { name: "Figma", iconName: "figma", proficiency: 80 },
       { name: "VS Code", iconName: "visualstudiocode", proficiency: 95 },
       { name: "WordPress", iconName: "wordpress", proficiency: 85 },
       { name: "XAMPP", iconName: "xampp", proficiency: 90 },
+    ],
+  },
+  {
+    title: "Familiar With",
+    icon: "",
+    items: [
+      { name: "Python" },
+      { name: "Java" },
+      { name: "C++" },
+      { name: "Expo" },
+      { name: "Git" },
+      { name: "Docker" },
+      { name: "REST APIs" },
     ],
   },
 ];

@@ -1,6 +1,7 @@
 export interface Experience {
   role: string;
   company: string;
+  location: string;
   date: string;
   description: string[];
   isMilestone?: boolean;
@@ -10,46 +11,47 @@ export const EXPERIENCE: Experience[] = [
   {
     role: "Junior Web Developer",
     company: "Sites at Scale",
-    date: "Sept, 2025 \u2013 Feb, 2026",
+    location: "Daro, Dumaguete City",
+    date: "September 2025 – February 2026",
     description: [
-      "Hired and absorbed as a full-time Junior Web Developer",
-      "Built and maintained client websites at scale",
-      "Worked on Wordpress and Webflow Sites"
+      "Joined full-time after the internship while studying in my second year.",
+      "Managed client websites in WordPress and Webflow."
     ],
   },
   {
-    role: "Web Developer Intern",
+    role: "Junior Associates / Web Developer Intern",
     company: "Sites at Scale",
-    date: "July, 2025 \u2013 Aug, 2025",
+    location: "Daro, Dumaguete City",
+    date: "July – August 2025",
     description: [
-      "Completed internship as part of 2nd year school requirement",
-      "Assisted in web development tasks and client projects"
+      "Managed WordPress and Webflow websites."
     ],
   },
   {
     role: "IT Support Intern",
-    company: "Ece Contact Centers",
-    date: "June 17, 2024 \u2013 July 03, 2024",
+    company: "ECE Contact Centers",
+    location: "Taclobo, Dumaguete City",
+    date: "June – July 2024",
     description: [
-      "Cleaning and Monitoring PC",
-      "Wiring Up Ethernet Plugs"
+      "Maintained computers and wired Ethernet plugs."
     ],
   },
   {
-    role: "Tasker",
-    company: "Remotasks",
-    date: "Jan 30, 2024 \u2013 Dec, 2024",
-    description: [
-      "Data Annotating"
-    ],
-  },
-  {
-    role: "A.I Trainer",
+    role: "AI Trainer",
     company: "Outlier AI",
-    date: "Sept, 2024 \u2013 Nov, 2024",
+    location: "Downtown Dumaguete City",
+    date: "September – December 2024",
     description: [
-      "Guiding A.I",
-      "Correcting the A.I prompt"
+      "Piloted browser trajectories for the Bubble Tea project."
+    ],
+  },
+  {
+    role: "Data Annotator",
+    company: "Remotasks",
+    location: "Downtown Dumaguete City",
+    date: "January – December 2024",
+    description: [
+      "Annotated data for the OD5 and Traffic Sign projects."
     ],
   },
 ];

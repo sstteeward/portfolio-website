@@ -26,13 +26,13 @@ export default function AboutStage() {
       <div className="about-overview">
         <div className="about-bio" data-reveal="detail">
           <p>
-            I'm <strong>Steward Humiwat</strong>, a web developer studying Information Technology at Asian College in Dumaguete.
+            I'm <strong>Steward S. Humiwat</strong>, a web developer studying Information Technology at Asian College of Science and Technology in Dumaguete City.
           </p>
           <p>
-            At <strong>Sites at Scale</strong>, I built client websites with WordPress and Webflow. For my capstone, I used React and Supabase to build a system that helps coordinators track student internships.
+            At <strong>Sites at Scale</strong>, I went from intern to full-time junior web developer managing WordPress and Webflow sites. My projects include an internship monitoring platform for my college and SnapSort, a mobile screenshot organizer.
           </p>
           <p>
-            I refined prompts for AI training at <strong>Outlier AI</strong> and annotated data for Remotasks. I'm also interested in automating routine web development tasks.
+            At <strong>Outlier AI</strong>, I piloted browser trajectories for the Bubble Tea project. At Remotasks, I annotated data for the OD5 and Traffic Sign projects. I'm also interested in workflow automation.
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export default function AboutStage() {
                 <li key={item.role}>
                   <p className="portfolio-meta">{item.date}</p>
                   <h5>{item.role}</h5>
-                  <p>{item.company}</p>
+                  <p>{item.company} · {item.location}</p>
                   <ul>
                     {item.description.map(description => <li key={description}>{description}</li>)}
                   </ul>
@@ -128,7 +128,7 @@ export default function AboutStage() {
                   <ul className="about-certificates">
                     {group.items.map(item => (
                       <li key={item.title}>
-                        {item.title} <span className="portfolio-meta">{item.issuer}</span>
+                        {item.title}{item.issuer && <span className="portfolio-meta"> {item.issuer}</span>}
                       </li>
                     ))}
                   </ul>

@@ -40,7 +40,7 @@ export default function MobileNav({ isOpen, activeSection, onNavClick }: MobileN
             </div>
             
             <a 
-              href="#"
+              href={`${import.meta.env.BASE_URL}Steward-Humiwat-Resume.pdf`}
               download="Steward-Humiwat-Resume.pdf"
               className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#111111] text-white font-semibold hover:bg-[#262626] transition-colors shadow-xs"
             >
