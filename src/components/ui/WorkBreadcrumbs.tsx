@@ -1,0 +1,27 @@
+import { ChevronRight } from 'lucide-react';
+import type { Project } from '../../data/projects';
+
+export type WorkFilter = 'All' | Project['category'];
+
+interface WorkBreadcrumbsProps {
+  filter: WorkFilter;
+  onNavigate: (filter: WorkFilter) => void;
+}
+
+export default function WorkBreadcrumbs({ filter, onNavigate }: WorkBreadcrumbsProps) {
+  return (
+    <nav aria-label="Breadcrumb" className="work-breadcrumbs" data-reveal="eyebrow">
+      <a href="#home" onClick={() => onNavigate('All')}>Home</a>
+      <ChevronRight size={13} aria-hidden="true" />
+      {filter === 'All' ? (
+        <span aria-current="page">Portfolio</span>
+      ) : (
+        <>
+          <a href="#projects" onClick={() => onNavigate('All')}>Portfolio</a>
+          <ChevronRight size={13} aria-hidden="true" />
+          <span aria-current="page">{filter}</span>
+        </>
+      )}
+    </nav>
+  );
+}

@@ -1,9 +1,18 @@
-@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Open+Sans:wght@500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Lato", Arial, sans-serif;
+  --font-mono: "Open Sans", Arial, sans-serif;
+  --font-display: "Dream Orphans", "Lato", sans-serif;
+}
+
+@font-face {
+  font-family: "Dream Orphans";
+  src: url('./assets/fonts/dream-orphans.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
 /* ── Smooth scroll ── */

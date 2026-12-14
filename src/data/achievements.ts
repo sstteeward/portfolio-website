@@ -11,7 +11,7 @@ export interface Achievement {
 export const ACHIEVEMENTS: Achievement[] = [
   {
     label: "Completed Projects",
-    value: 7,
+    value: 9,
     suffix: "+",
     icon: FolderGit2
   },

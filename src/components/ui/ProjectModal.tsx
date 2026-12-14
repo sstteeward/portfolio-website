@@ -2,7 +2,12 @@ import { useLayoutEffect, useRef } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import type { Project } from '../../data/projects';
 
-export default function ProjectModal({ project, onClose }: { project: Project | null; onClose: () => void }) {
+interface ProjectModalProps {
+  project: Project | null;
+  onClose: () => void;
+}
+
+export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useLayoutEffect(() => {
@@ -37,6 +42,7 @@ export default function ProjectModal({ project, onClose }: { project: Project | 
 
           {project.image && <img src={project.image} alt={project.title} />}
           <h3>About the Project</h3>
+          {project.role && <p><strong>{project.role}</strong></p>}
           <p className="portfolio-description">{project.desc}</p>
           <h3>Technologies Used</h3>
           <ul className="work-technologies">
@@ -51,7 +57,7 @@ export default function ProjectModal({ project, onClose }: { project: Project | 
               )}
               {project.link !== '#' && (
                 <a href={project.link} className="portfolio-button" target="_blank" rel="noopener noreferrer">
-                  Live Demo <ArrowUpRight aria-hidden="true" size={16} />
+                  Visit Website <ArrowUpRight aria-hidden="true" size={16} />
                 </a>
               )}
             </div>

@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowUp, ArrowUpRight, Send } from 'lucide-react';
+import { ArrowUp, Send } from 'lucide-react';
 import ScrollReveal from '../components/react-bits/ScrollReveal';
-import ViewerCounter from '../components/ui/ViewerCounter';
 import { CONTACT_LINKS } from '../data/contact';
 
 const email = CONTACT_LINKS.find(link => link.title === 'EMAIL')!;
@@ -81,13 +80,20 @@ export default function Contact() {
               <dd><a href="tel:+639659080925" className="portfolio-text-link">0965 908 0925</a></dd>
             </div>
           </dl>
-          <div className="portfolio-inline-nav">
+          <nav className="contact-socials" aria-label="Social profiles">
             {socialLinks.map(link => (
-              <a key={link.title} href={link.href} className="portfolio-text-link" target="_blank" rel="noopener noreferrer">
-                {socialLabels[link.title]} <ArrowUpRight aria-hidden="true" size={15} />
+              <a
+                key={link.title}
+                href={link.href}
+                aria-label={socialLabels[link.title]}
+                title={socialLabels[link.title]}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <link.icon aria-hidden="true" size={22} />
               </a>
             ))}
-          </div>
+          </nav>
         </div>
 
         <form
@@ -138,7 +144,6 @@ export default function Contact() {
           <small>© {new Date().getFullYear()} Steward Humiwat. All rights reserved.</small>
         </div>
         <div className="portfolio-inline-nav">
-          <ViewerCounter />
           <a href="#home" className="portfolio-text-link">Back to top <ArrowUp aria-hidden="true" size={15} /></a>
         </div>
       </footer>

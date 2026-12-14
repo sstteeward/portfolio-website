@@ -5,12 +5,13 @@ import { Download } from 'lucide-react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { findScrollable, useStageGestures } from '../hooks/useStageGestures';
 import type { Direction } from '../hooks/useStageGestures';
+import ViewerCounter from './ui/ViewerCounter';
 
 export interface Stage {
   id: string;
   label: string;
   anchors?: string[];
-  content: ReactNode;
+  content: ReactNode | ((anchor: string) => ReactNode);
 }
 
 interface Selection {
@@ -126,8 +127,8 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
 
   useLayoutEffect(() => {
     const panel = panels.current[selection.index];
-    const target = document.getElementById(selection.anchor);
-    if (!panel || !target) return;
+    if (!panel) return;
+    const target = document.getElementById(selection.anchor) ?? panel;
 
     if (target === panel) panel.scrollTop = 0;
     else {
@@ -240,9 +241,12 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
               />
             )}
           </nav>
-          <a href={`${import.meta.env.BASE_URL}Steward-Humiwat-Resume.pdf`} download="Steward-Humiwat-Resume.pdf" aria-label="Download résumé (PDF)" className="portfolio-resume portfolio-text-link">
-            Résumé <Download aria-hidden="true" size={15} />
-          </a>
+          <div className="portfolio-header-actions">
+            <div className="portfolio-header-counter"><ViewerCounter /></div>
+            <a href={`${import.meta.env.BASE_URL}Steward-Humiwat-Resume.pdf`} download="Steward-Humiwat-Resume.pdf" aria-label="Download résumé (PDF)" className="portfolio-resume portfolio-text-link">
+              Résumé <Download aria-hidden="true" size={15} />
+            </a>
+          </div>
         </div>
       </header>
 
@@ -262,7 +266,7 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
               className="portfolio-panel"
             >
               <div className="portfolio-content">
-                {stage.content}
+                {typeof stage.content === 'function' ? stage.content(selection.anchor) : stage.content}
               </div>
             </section>
           );

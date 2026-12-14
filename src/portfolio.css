@@ -41,7 +41,7 @@ body:has(.portfolio-frame) {
 
 .portfolio-header-inner {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr auto minmax(max-content, 1fr);
   align-items: center;
   gap: 1rem;
   max-width: var(--max);
@@ -63,11 +63,24 @@ body:has(.portfolio-frame) {
   color: var(--accent);
 }
 
-.portfolio-resume {
+.portfolio-header-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.45rem, 1.5vw, 1.25rem);
   justify-self: end;
 }
 
+.portfolio-header-counter {
+  display: flex;
+  white-space: nowrap;
+}
+
+.portfolio-resume {
+  flex-shrink: 0;
+}
+
 .stage-navigation {
+  font-family: var(--font-mono);
   position: relative;
   display: flex;
   align-items: stretch;
@@ -84,7 +97,7 @@ body:has(.portfolio-frame) {
   padding-inline: 0.25rem;
   color: var(--muted);
   font-size: 0.875rem;
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -258,20 +271,44 @@ body:has(.portfolio-frame) {
 
 .intro-stage h1 {
   margin-bottom: clamp(1.125rem, 3.6dvh, 2.25rem);
-  font-size: clamp(4rem, 8.65vw, 9rem);
-  font-weight: 800;
-  letter-spacing: -0.095em;
-  line-height: 0.88;
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 10vw, 10rem);
+  font-weight: 400;
+  line-height: 0.98;
 }
 
-.intro-stage .portfolio-eyebrow {
-  margin-bottom: clamp(0.9rem, 2.8dvh, 1.6rem);
+.intro-greeting {
+  display: block;
+  font-size: 0.62em;
+  margin-bottom: 0.12em;
+}
+
+.intro-name-line {
+  display: block;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: clip;
+  overflow-clip-margin: 0.04em;
+}
+
+.intro-name-line > span {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-panel[data-active='true'] .intro-name-line > span {
+    animation: name-rise 580ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+
+@keyframes name-rise {
+  from { opacity: 0; transform: translateY(105%); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .intro-description,
 .portfolio-heading > p:not(.portfolio-eyebrow),
-.portfolio-description,
-.about-bio p {
+.portfolio-description {
   max-width: 62ch;
   color: var(--muted);
   line-height: 1.6;
@@ -380,15 +417,16 @@ body:has(.portfolio-frame) {
   transform: translateX(2px);
 }
 
-.portfolio-heading {
+.portfolio-heading,
+.work-filters {
   margin-bottom: clamp(1.35rem, 4dvh, 2.75rem);
 }
 
 .portfolio-heading h2 {
   margin-bottom: 0.65rem;
   font-size: clamp(2.75rem, 7vw, 6.25rem);
-  font-weight: 750;
-  letter-spacing: -0.075em;
+  font-family: var(--font-display);
+  font-weight: 400;
   line-height: 0.98;
 }
 
@@ -409,13 +447,73 @@ body:has(.portfolio-frame) {
 }
 
 .work-layout,
-.about-overview,
-.about-columns,
 .contact-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.5rem, 4vw, 3.75rem);
   align-items: start;
+}
+
+.work-breadcrumbs,
+.work-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+
+.work-breadcrumbs {
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.work-breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  color: var(--accent);
+}
+
+.work-breadcrumbs a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.work-filters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  gap: 1.25rem;
+}
+
+.portfolio-panel[data-active='false'] .work-filters {
+  visibility: hidden;
+}
+
+.work-filters :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+  border-bottom: 2px solid transparent;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.work-filters :is(button, a):hover,
+.work-filters a[aria-current],
+.work-filters button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+
+.work-layout {
+  /* Filtering removes rows above the viewport. Keep the sticky bar in place. */
+  overflow-anchor: none;
 }
 
 .work-list {
@@ -500,7 +598,6 @@ body:has(.portfolio-frame) {
 }
 
 .portfolio-description,
-.about-bio,
 .about-records {
   font-size: clamp(0.9rem, 1.35vw, 1rem);
 }
@@ -539,8 +636,8 @@ html:has(.project-dialog[open]) {
 .project-dialog-header h2 {
   align-self: center;
   font-size: clamp(1.3rem, 4vw, 2.25rem);
-  font-weight: 750;
-  letter-spacing: -0.045em;
+  font-family: var(--font-display);
+  font-weight: 400;
   line-height: 1.1;
 }
 
@@ -572,23 +669,33 @@ html:has(.project-dialog[open]) {
   font-weight: 700;
 }
 
-.portfolio-subsection {
-  margin-top: clamp(2.5rem, 7dvh, 5rem);
-  padding-top: clamp(1.5rem, 4dvh, 3rem);
-  border-top: 1px solid var(--line);
+#about .portfolio-content {
+  align-content: start;
 }
 
-.about-bio {
-  display: grid;
-  gap: 0.95rem;
+.about-stage > .portfolio-heading,
+.work-stage > .portfolio-heading {
+  margin-bottom: 0;
 }
 
-.about-bio strong,
+@media (width < 43rem) {
+  .about-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem 0.8rem;
+  }
+
+  .about-sections a {
+    align-self: stretch;
+    font-size: 0.82rem;
+    text-wrap: balance;
+  }
+}
+
 .portfolio-description strong {
   color: var(--ink);
 }
 
-.about-milestones h3,
 .contact-layout h3 {
   margin-bottom: 0.35rem;
   font-size: clamp(1.35rem, 2.5vw, 2rem);
@@ -597,33 +704,6 @@ html:has(.project-dialog[open]) {
   line-height: 1.15;
 }
 
-.about-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 1rem;
-}
-
-.about-metrics li {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.75rem 0.5rem 0.75rem 0;
-  border-top: 1px solid var(--line);
-}
-
-.about-metrics strong {
-  font-size: clamp(1.7rem, 4vw, 2.75rem);
-  font-weight: 750;
-  line-height: 1;
-  letter-spacing: -0.065em;
-}
-
-.about-metrics span {
-  color: var(--muted);
-  font-size: 0.8rem;
-  line-height: 1.35;
-}
-
-.about-group-title,
 .contact-layout h4 {
   margin-bottom: 0.8rem;
   font-size: 1.2rem;
@@ -636,8 +716,8 @@ html:has(.project-dialog[open]) {
   gap: 1.2rem;
 }
 
-.about-stack h5,
-.about-records h5 {
+.about-stack h4,
+.about-records h4 {
   font-weight: 700;
 }
 
@@ -692,6 +772,26 @@ html:has(.project-dialog[open]) {
 .about-certificates .portfolio-meta {
   display: block;
   margin-bottom: 0.35rem;
+}
+
+.contact-socials {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.contact-socials a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--accent);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.contact-socials a:is(:hover, :focus-visible) {
+  background-color: var(--accent);
+  color: white;
 }
 
 .contact-details {
@@ -779,8 +879,11 @@ html:has(.project-dialog[open]) {
 }
 
 @media (min-width: 45rem) {
-  .about-overview,
-  .about-columns,
+  .about-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+  }
+
   .contact-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -796,7 +899,18 @@ html:has(.project-dialog[open]) {
   }
 
   .work-featured {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Size the shared cell to the tallest preview so hovering cannot move the rows. */
+  .work-featured > div {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .work-featured > div[inert] {
+    visibility: hidden;
   }
 
   .work-inline-preview {
@@ -809,9 +923,20 @@ html:has(.project-dialog[open]) {
   }
 }
 
-@media (max-width: 44.99rem) {
+@media (width < 28rem), (52rem <= width < 62rem) {
+  .portfolio-header-counter > div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .portfolio-header-counter > div > span[aria-hidden] {
+    display: none;
+  }
+}
+
+@media (width < 52rem) {
   .portfolio-header-inner {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0;
   }
@@ -825,11 +950,11 @@ html:has(.project-dialog[open]) {
     grid-row: 2;
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, auto);
     gap: 0.2rem;
   }
 
-  .portfolio-resume {
+  .portfolio-header-actions {
     grid-row: 1;
     grid-column: 2;
   }
@@ -843,15 +968,22 @@ html:has(.project-dialog[open]) {
   .stage-underline {
     bottom: 0.3rem;
   }
+}
 
+@media (width < 24rem) {
+  .stage-number {
+    display: none;
+  }
+}
+
+@media (max-width: 44.99rem) {
   .intro-stage {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(0.9rem, 3dvh, 1.65rem);
   }
 
   .intro-stage h1 {
-    font-size: clamp(3.35rem, 13vw, 5.5rem);
-    letter-spacing: -0.09em;
+    font-size: clamp(3.35rem, 21vw, 7rem);
   }
 
   .intro-photo {
@@ -883,10 +1015,17 @@ html:has(.project-dialog[open]) {
     animation: none;
   }
 
-  .work-featured > div {
-    opacity: 1 !important;
-    transform: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-featured > div:not([inert]) {
+    animation: preview-fade-in 180ms ease-out;
   }
+}
+
+@keyframes preview-fade-in {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
 }
 
 @keyframes stage-fade-in {

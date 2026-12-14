@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { motion } from 'motion/react';
 import { PROJECTS } from '../data/projects';
 import type { Project } from '../data/projects';
 import ProjectModal from '../components/ui/ProjectModal';
+import WorkBreadcrumbs, { type WorkFilter } from '../components/ui/WorkBreadcrumbs';
 import ScrollReveal from '../components/react-bits/ScrollReveal';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+
+const categories = ['All', 'Projects', 'Works'] as const;
+const projectsByCategory = {
+  All: PROJECTS,
+  Projects: PROJECTS.filter(project => project.category === 'Projects'),
+  Works: PROJECTS.filter(project => project.category === 'Works'),
+};
 
 function ProjectPreview({ project }: { project: Project }) {
   return (
@@ -18,27 +24,51 @@ function ProjectPreview({ project }: { project: Project }) {
       <ul className="work-technologies" aria-label="Technologies Used">
         {project.tech.map(technology => <li key={technology}>{technology}</li>)}
       </ul>
+      {project.role && <p><strong>{project.role}</strong></p>}
       <p className="portfolio-description">{project.desc}</p>
+      {project.link !== '#' && (
+        <a className="portfolio-text-link" href={project.link} target="_blank" rel="noopener noreferrer">
+          Visit Website <ArrowUpRight aria-hidden="true" size={16} />
+        </a>
+      )}
     </>
   );
 }
 
 export default function Projects() {
+  const [filter, setFilter] = useState<WorkFilter>('All');
   const [preview, setPreview] = useState(PROJECTS[0]);
   const [selected, setSelected] = useState<Project | null>(null);
-  const reduced = useReducedMotion();
+  const visibleProjects = projectsByCategory[filter];
+
+  function showCategory(category: WorkFilter) {
+    setSelected(null);
+    setFilter(category);
+    setPreview(projectsByCategory[category][0]);
+  }
 
   return (
     <div className="work-stage">
       <div className="portfolio-heading">
-        <p className="portfolio-eyebrow" data-reveal="eyebrow">Portfolio</p>
-        <ScrollReveal as="h2" id="projects-title">Selected Works</ScrollReveal>
-        <ScrollReveal>Web and mobile projects, from internship monitoring to screenshot organization.</ScrollReveal>
+        <WorkBreadcrumbs filter={filter} onNavigate={showCategory} />
+        <ScrollReveal as="h2" id="projects-title">Projects &amp; Works</ScrollReveal>
+      </div>
+      <div className="work-filters" role="group" aria-label="Filter portfolio" data-reveal="copy">
+        {categories.map(category => (
+          <button
+            key={category}
+            type="button"
+            aria-pressed={category === filter}
+            onClick={() => showCategory(category)}
+          >
+            {category}
+          </button>
+        ))}
       </div>
 
       <div className="work-layout">
         <ol className="work-list">
-          {PROJECTS.map((project, index) => (
+          {visibleProjects.map((project, index) => (
             <li key={project.title} className="work-item" data-previewed={project === preview}>
               <button
                 type="button"
@@ -63,14 +93,11 @@ export default function Projects() {
         </ol>
 
         <div className="work-featured" data-reveal="media">
-          <motion.div
-            key={preview.title}
-            initial={reduced ? false : { opacity: 0.65, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0 : 0.18, ease: 'easeOut' }}
-          >
-            <ProjectPreview project={preview} />
-          </motion.div>
+          {visibleProjects.map(project => (
+            <div key={project.title} inert={project !== preview}>
+              <ProjectPreview project={project} />
+            </div>
+          ))}
         </div>
       </div>
 
