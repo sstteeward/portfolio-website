@@ -17,6 +17,8 @@ export interface Project {
   github: string;
   color: string;
   image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }
 
 export const PROJECTS: Project[] = [
@@ -30,6 +32,8 @@ export const PROJECTS: Project[] = [
     github: '#',
     color: 'from-neutral-500/10 to-transparent',
     image: obeOrganicImg,
+    imageWidth: 1360,
+    imageHeight: 765,
   },
   {
     title: 'Loans Australia',
@@ -41,6 +45,8 @@ export const PROJECTS: Project[] = [
     github: '#',
     color: 'from-neutral-500/10 to-transparent',
     image: loansAustraliaImg,
+    imageWidth: 1360,
+    imageHeight: 765,
   },
   {
     title: 'Compliance Services Australia',
@@ -52,6 +58,8 @@ export const PROJECTS: Project[] = [
     github: '#',
     color: 'from-neutral-500/10 to-transparent',
     image: complianceServicesImg,
+    imageWidth: 1360,
+    imageHeight: 765,
   },
   {
     title: 'Digital Industry Training Monitoring System',
@@ -62,6 +70,8 @@ export const PROJECTS: Project[] = [
     github: '#',
     color: 'from-neutral-500/10 to-transparent',
     image: trainingMonitoringImg,
+    imageWidth: 1440,
+    imageHeight: 810,
   },
   {
     title: 'SnapSort – Screenshot Organizer',
@@ -81,6 +91,8 @@ export const PROJECTS: Project[] = [
     github: '#',
     color: 'from-neutral-500/10 to-transparent',
     image: asianCollegeEisImg,
+    imageWidth: 1919,
+    imageHeight: 913,
   },
   {
     title: 'Asian College Speech Recognition Software',
@@ -91,6 +103,8 @@ export const PROJECTS: Project[] = [
     github: '#',
     color: 'from-neutral-500/10 to-transparent',
     image: asianCollegeSpeechImg,
+    imageWidth: 1055,
+    imageHeight: 820,
   },
   {
     title: 'Order Management System',
@@ -101,6 +115,8 @@ export const PROJECTS: Project[] = [
     github: '#',
     color: 'from-neutral-500/10 to-transparent',
     image: orderManagementImg,
+    imageWidth: 389,
+    imageHeight: 773,
   },
   {
     title: 'Portfolio Website',
@@ -111,5 +127,7 @@ export const PROJECTS: Project[] = [
     github: '#',
     color: 'from-neutral-500/10 to-transparent',
     image: portfolioWebsiteImg,
+    imageWidth: 1899,
+    imageHeight: 912,
   },
 ];

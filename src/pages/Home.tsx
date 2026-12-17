@@ -3,6 +3,7 @@ import { CERTIFICATIONS } from '../data/certifications';
 import { EDUCATION } from '../data/education';
 import { EXPERIENCE } from '../data/experience';
 import { TECH_STACK } from '../data/techStack';
+import { pathForAnchor } from '../site';
 
 const sections = [
   { id: 'education', label: 'Academic History', content: AcademicHistory },
@@ -20,13 +21,13 @@ export default function AboutStage({ anchor }: { anchor: string }) {
   return (
     <div className="about-stage">
       <div className="portfolio-heading">
-        <ScrollReveal as="h2" id="about-title">About Me</ScrollReveal>
+        <ScrollReveal as="h1" id="about-title">About Me</ScrollReveal>
       </div>
       <nav className="work-filters about-sections" aria-label="About sections">
         {sections.map(section => (
           <a
             key={section.id}
-            href={`#${section.id}`}
+            href={pathForAnchor(section.id)}
             aria-current={current === section ? 'location' : undefined}
           >
             {section.label}

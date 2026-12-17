@@ -40,7 +40,14 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             </button>
           </div>
 
-          {project.image && <img src={project.image} alt={project.title} />}
+          {project.image && (
+            <img
+              src={project.image}
+              alt={`Screenshot of ${project.title}`}
+              width={project.imageWidth}
+              height={project.imageHeight}
+            />
+          )}
           <h3>About the Project</h3>
           {project.role && <p><strong>{project.role}</strong></p>}
           <p className="portfolio-description">{project.desc}</p>
@@ -57,7 +64,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
               )}
               {project.link !== '#' && (
                 <a href={project.link} className="portfolio-button" target="_blank" rel="noopener noreferrer">
-                  Visit Website <ArrowUpRight aria-hidden="true" size={16} />
+                  Visit {project.title} <ArrowUpRight aria-hidden="true" size={16} />
                 </a>
               )}
             </div>

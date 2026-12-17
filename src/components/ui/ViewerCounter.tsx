@@ -113,7 +113,7 @@ export default function ViewerCounter() {
   }, []);
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#525852]">
+    <div className="inline-flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums text-[#525852]">
       {/* Watching Now / Live */}
       <div className="flex items-center gap-1.5" title="Real active viewers right now">
         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#28584b]" />

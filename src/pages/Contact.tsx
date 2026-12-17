@@ -60,7 +60,7 @@ export default function Contact() {
     <div className="contact-stage">
       <div className="portfolio-heading">
         <p className="portfolio-eyebrow" data-reveal="eyebrow">Contact</p>
-        <ScrollReveal as="h2" id="contact-title">Get in Touch</ScrollReveal>
+        <ScrollReveal as="h1" id="contact-title">Get in Touch</ScrollReveal>
         <ScrollReveal>I'm open to roles and projects in web development, AI, and automation.</ScrollReveal>
       </div>
 
@@ -144,7 +144,7 @@ export default function Contact() {
           <small>© {new Date().getFullYear()} Steward Humiwat. All rights reserved.</small>
         </div>
         <div className="portfolio-inline-nav">
-          <a href="#home" className="portfolio-text-link">Back to top <ArrowUp aria-hidden="true" size={15} /></a>
+          <a href="/" className="portfolio-text-link">Back to top <ArrowUp aria-hidden="true" size={15} /></a>
         </div>
       </footer>
     </div>

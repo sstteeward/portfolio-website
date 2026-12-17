@@ -26,6 +26,31 @@ body {
   @apply bg-[#FAFAFA] text-[#111111] antialiased selection:bg-[#111111] selection:text-white;
 }
 
+.static-portfolio {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  line-height: 1.6;
+}
+
+.static-portfolio h1,
+.static-portfolio h2 {
+  margin-top: 1.5rem;
+  font-weight: 700;
+}
+
+.static-portfolio nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-top: 1rem;
+}
+
+.static-portfolio a {
+  color: #28584b;
+  text-underline-offset: 0.15em;
+}
+
 /* ── Respect reduced-motion preference ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

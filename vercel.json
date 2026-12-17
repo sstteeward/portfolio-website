@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/projects", "destination": "/index.html" },
+    { "source": "/about", "destination": "/index.html" },
+    { "source": "/about/work", "destination": "/index.html" },
+    { "source": "/about/certifications", "destination": "/index.html" },
+    { "source": "/about/tech-stack", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" }
+  ]
+}

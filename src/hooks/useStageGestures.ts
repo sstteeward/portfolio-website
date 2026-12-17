@@ -55,7 +55,7 @@ export function useStageGestures(
       const mode = event.deltaMode;
       if (event.ctrlKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       const panel = getPanel();
-      if (!panel || element.querySelector('dialog[open]')) return;
+      if (!panel || element.hasAttribute('data-menu-open') || element.querySelector('dialog[open]')) return;
 
       const unit = mode === 1 ? 20 : mode === 2 ? panel.clientHeight : 1;
       const delta = event.deltaY * unit;
@@ -103,7 +103,7 @@ export function useStageGestures(
 
     const onTouchStart = (event: TouchEvent) => {
       const panel = getPanel();
-      if (isMoving() || event.touches.length !== 1 || !panel || element.querySelector('dialog[open]')) {
+      if (isMoving() || event.touches.length !== 1 || !panel || element.hasAttribute('data-menu-open') || element.querySelector('dialog[open]')) {
         swipe = null;
         return;
       }

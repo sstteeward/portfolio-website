@@ -18,7 +18,13 @@ function ProjectPreview({ project }: { project: Project }) {
     <>
       {project.image && (
         <div className="work-image">
-          <img src={project.image} alt={`${project.title} preview`} loading="lazy" />
+          <img
+            src={project.image}
+            alt={`Screenshot of ${project.title}`}
+            width={project.imageWidth}
+            height={project.imageHeight}
+            loading="lazy"
+          />
         </div>
       )}
       <ul className="work-technologies" aria-label="Technologies Used">
@@ -28,7 +34,7 @@ function ProjectPreview({ project }: { project: Project }) {
       <p className="portfolio-description">{project.desc}</p>
       {project.link !== '#' && (
         <a className="portfolio-text-link" href={project.link} target="_blank" rel="noopener noreferrer">
-          Visit Website <ArrowUpRight aria-hidden="true" size={16} />
+          Visit {project.title} <ArrowUpRight aria-hidden="true" size={16} />
         </a>
       )}
     </>
@@ -51,7 +57,7 @@ export default function Projects() {
     <div className="work-stage">
       <div className="portfolio-heading">
         <WorkBreadcrumbs filter={filter} onNavigate={showCategory} />
-        <ScrollReveal as="h2" id="projects-title">Projects &amp; Works</ScrollReveal>
+        <ScrollReveal as="h1" id="projects-title">Projects &amp; Works</ScrollReveal>
       </div>
       <div className="work-filters" role="group" aria-label="Filter portfolio" data-reveal="copy">
         {categories.map(category => (
