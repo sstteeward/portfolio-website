@@ -35,7 +35,7 @@ export default function DesktopNav({ activeSection, onNavClick }: DesktopNavProp
       
       <div className="flex items-center gap-6 pl-6 border-l border-[#E5E5E5]">
         <a 
-          href="#" 
+          href={`${import.meta.env.BASE_URL}Steward-Humiwat-Resume.pdf`}
           download="Steward-Humiwat-Resume.pdf"
           className="flex items-center gap-2 px-4 py-2 rounded-full border border-[#E5E5E5] bg-[#FFFFFF] text-xs font-semibold text-[#111111] hover:bg-[#111111] hover:text-white hover:border-[#111111] transition-all"
         >

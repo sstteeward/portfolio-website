@@ -1,113 +1,113 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import type { Swiper as SwiperType } from 'swiper';
-import { EffectCoverflow, Autoplay, Navigation } from 'swiper/modules';
-
-import 'swiper/css';
-import 'swiper/css/effect-coverflow';
-import 'swiper/css/navigation';
-
-import { PROJECTS, Project } from '../data/projects';
-import ProjectCard from '../components/ui/ProjectCard';
+import { ArrowUpRight } from 'lucide-react';
+import { PROJECTS } from '../data/projects';
+import type { Project } from '../data/projects';
 import ProjectModal from '../components/ui/ProjectModal';
-import { useReducedMotion } from '../hooks/useReducedMotion';
+import WorkBreadcrumbs, { type WorkFilter } from '../components/ui/WorkBreadcrumbs';
+import ScrollReveal from '../components/react-bits/ScrollReveal';
+
+const categories = ['All', 'Projects', 'Works'] as const;
+const projectsByCategory = {
+  All: PROJECTS,
+  Projects: PROJECTS.filter(project => project.category === 'Projects'),
+  Works: PROJECTS.filter(project => project.category === 'Works'),
+};
+
+function ProjectPreview({ project }: { project: Project }) {
+  return (
+    <>
+      {project.image && (
+        <div className="work-image">
+          <img
+            src={project.image}
+            alt={`Screenshot of ${project.title}`}
+            width={project.imageWidth}
+            height={project.imageHeight}
+            loading="lazy"
+          />
+        </div>
+      )}
+      <ul className="work-technologies" aria-label="Technologies Used">
+        {project.tech.map(technology => <li key={technology}>{technology}</li>)}
+      </ul>
+      {project.role && <p><strong>{project.role}</strong></p>}
+      <p className="portfolio-description">{project.desc}</p>
+      {project.link !== '#' && (
+        <a className="portfolio-text-link" href={project.link} target="_blank" rel="noopener noreferrer">
+          Visit {project.title} <ArrowUpRight aria-hidden="true" size={16} />
+        </a>
+      )}
+    </>
+  );
+}
 
 export default function Projects() {
-  const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const prefersReduced = useReducedMotion();
+  const [filter, setFilter] = useState<WorkFilter>('All');
+  const [preview, setPreview] = useState(PROJECTS[0]);
+  const [selected, setSelected] = useState<Project | null>(null);
+  const visibleProjects = projectsByCategory[filter];
 
-  const scrollPrev = () => {
-    if (swiperInstance) swiperInstance.slidePrev();
-  };
-
-  const scrollNext = () => {
-    if (swiperInstance) swiperInstance.slideNext();
-  };
+  function showCategory(category: WorkFilter) {
+    setSelected(null);
+    setFilter(category);
+    setPreview(projectsByCategory[category][0]);
+  }
 
   return (
-    <div className="mx-auto max-w-7xl px-0 sm:px-6 py-24 relative overflow-hidden">
-      <div className="mb-16 px-6 sm:px-0 flex flex-col items-center justify-center text-center gap-6">
-        <div>
-          <h2 className="text-xs font-semibold tracking-widest text-[#555555] uppercase mb-3">PORTFOLIO</h2>
-          <h1 className="text-4xl font-bold tracking-tight mb-4 text-[#111111]">Selected Works</h1>
-          <p className="text-[#555555] max-w-xl text-lg mx-auto">
-            A showcase of things I've built. From web apps to interactive UI designs.
-          </p>
-        </div>
-        
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={scrollPrev}
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] transition-all hover:bg-[#F5F5F5] hover:border-[#111111]/30 active:scale-95 shadow-xs"
-            aria-label="Previous slide"
+    <div className="work-stage">
+      <div className="portfolio-heading">
+        <WorkBreadcrumbs filter={filter} onNavigate={showCategory} />
+        <ScrollReveal as="h1" id="projects-title">Projects &amp; Works</ScrollReveal>
+      </div>
+      <div className="work-filters" role="group" aria-label="Filter portfolio" data-reveal="copy">
+        {categories.map(category => (
+          <button
+            key={category}
+            type="button"
+            aria-pressed={category === filter}
+            onClick={() => showCategory(category)}
           >
-            <ChevronLeft className="h-6 w-6" />
+            {category}
           </button>
-          <button 
-            onClick={scrollNext}
-            className="flex h-12 w-12 items-center justify-center rounded-full border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] transition-all hover:bg-[#F5F5F5] hover:border-[#111111]/30 active:scale-95 shadow-xs"
-            aria-label="Next slide"
-          >
-            <ChevronRight className="h-6 w-6" />
-          </button>
+        ))}
+      </div>
+
+      <div className="work-layout">
+        <ol className="work-list">
+          {visibleProjects.map((project, index) => (
+            <li key={project.title} className="work-item" data-previewed={project === preview}>
+              <button
+                type="button"
+                className="work-row"
+                data-reveal="detail"
+                style={{ animationDelay: `${(3 + index) * 55}ms` }}
+                aria-haspopup="dialog"
+                onMouseEnter={() => setPreview(project)}
+                onFocus={() => setPreview(project)}
+                onClick={event => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  setSelected(project);
+                }}
+              >
+                <span aria-hidden="true" className="work-index">{String(index + 1).padStart(2, '0')}</span>
+                <span>{project.title}</span>
+                <ArrowUpRight aria-hidden="true" size={18} />
+              </button>
+              <div className="work-inline-preview" data-reveal="media"><ProjectPreview project={project} /></div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="work-featured" data-reveal="media">
+          {visibleProjects.map(project => (
+            <div key={project.title} inert={project !== preview}>
+              <ProjectPreview project={project} />
+            </div>
+          ))}
         </div>
       </div>
 
-      <motion.div
-        initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.6 }}
-        className="w-full"
-      >
-        <Swiper
-          effect={'coverflow'}
-          grabCursor={true}
-          centeredSlides={true}
-          loop={true}
-          slidesPerView={'auto'}
-          coverflowEffect={{
-            rotate: 0,
-            stretch: 0,
-            depth: 100,
-            modifier: 2.5,
-            slideShadows: true,
-          }}
-          autoplay={{
-            delay: 3000,
-            disableOnInteraction: false,
-            pauseOnMouseEnter: true,
-          }}
-          speed={1200}
-          onSwiper={setSwiperInstance}
-          modules={[EffectCoverflow, Autoplay, Navigation]}
-          className="w-full pt-4 pb-16 [perspective:1000px]"
-        >
-          {PROJECTS.map((project, i) => (
-            <SwiperSlide key={i} className="max-w-[320px] md:max-w-[420px] transition-all duration-300">
-              {({ isActive }) => (
-                <div onClick={() => setSelectedProject(project)} className="cursor-pointer h-full">
-                  <ProjectCard project={project} isActive={isActive} variant="swiper" />
-                </div>
-              )}
-            </SwiperSlide>
-          ))}
-        </Swiper>
-      </motion.div>
-
-      {/* Project Modal */}
-      <AnimatePresence>
-        {selectedProject && (
-          <ProjectModal
-            project={selectedProject}
-            isOpen={!!selectedProject}
-            onClose={() => setSelectedProject(null)}
-          />
-        )}
-      </AnimatePresence>
+      <ProjectModal project={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }
