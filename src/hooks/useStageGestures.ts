@@ -38,7 +38,6 @@ export function useStageGestures(
   frame: RefObject<HTMLDivElement | null>,
   getPanel: () => HTMLElement | null,
   step: (direction: Direction) => void,
-  isMoving: () => boolean,
 ) {
   useEffect(() => {
     const element = frame.current;
@@ -73,8 +72,7 @@ export function useStageGestures(
       lastWheelAt = now;
       previousDelta = delta;
 
-      if (isMoving() || wheelHandled) {
-        wheelHandled = true;
+      if (wheelHandled) {
         event.preventDefault();
         return;
       }
@@ -103,7 +101,7 @@ export function useStageGestures(
 
     const onTouchStart = (event: TouchEvent) => {
       const panel = getPanel();
-      if (isMoving() || event.touches.length !== 1 || !panel || element.hasAttribute('data-menu-open') || element.querySelector('dialog[open]')) {
+      if (event.touches.length !== 1 || !panel || element.hasAttribute('data-menu-open') || element.querySelector('dialog[open]')) {
         swipe = null;
         return;
       }
@@ -162,5 +160,5 @@ export function useStageGestures(
       element.removeEventListener('touchend', onTouchEnd);
       element.removeEventListener('touchcancel', clearSwipe);
     };
-  }, [frame, getPanel, step, isMoving]);
+  }, [frame, getPanel, step]);
 }

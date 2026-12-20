@@ -113,22 +113,14 @@ export default function ViewerCounter() {
   }, []);
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums text-[#525852]">
-      {/* Watching Now / Live */}
-      <div className="flex items-center gap-1.5" title="Real active viewers right now">
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#28584b]" />
-        <span className="font-semibold">{activeViewers}</span>
-        <span>watching now</span>
+    <div className="viewer-counter">
+      <div title="Watching now">
+        <span aria-hidden="true" className="online-dot" />
+        {activeViewers} <span>online</span>
       </div>
-
-      <span aria-hidden="true">·</span>
-
-      {/* Total Views */}
-      <div className="flex items-center gap-1.5" title="Real total views saved in database">
-        <Eye aria-hidden="true" className="h-3 w-3" />
-        <span className="font-semibold">
-          {loading ? '...' : totalViews.toLocaleString()}
-        </span>
+      <div title="Total views">
+        <Eye aria-hidden="true" size={16} />
+        {loading ? '…' : totalViews.toLocaleString()}
         <span>views</span>
       </div>
     </div>

@@ -11,13 +11,15 @@ interface WorkBreadcrumbsProps {
 export default function WorkBreadcrumbs({ filter, onNavigate }: WorkBreadcrumbsProps) {
   return (
     <nav aria-label="Breadcrumb" className="work-breadcrumbs" data-reveal="eyebrow">
-      <a href="/" onClick={() => onNavigate('All')}>Home</a>
+      <a href="/">Home</a>
       <ChevronRight size={13} aria-hidden="true" />
       {filter === 'All' ? (
         <span aria-current="page">Portfolio</span>
       ) : (
         <>
-          <a href="/projects" onClick={() => onNavigate('All')}>Portfolio</a>
+          <a href="/projects" onClick={event => {
+            if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate('All');
+          }}>Portfolio</a>
           <ChevronRight size={13} aria-hidden="true" />
           <span aria-current="page">{filter}</span>
         </>

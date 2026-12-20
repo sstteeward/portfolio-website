@@ -1,14 +1,18 @@
+import { useRef, useState, type ReactNode } from 'react';
+import { ArrowUpRight, BookOpen, MapPin, Minus, Plus, Search, X } from 'lucide-react';
 import ScrollReveal from '../components/react-bits/ScrollReveal';
+import ProjectModal from '../components/ui/ProjectModal';
 import { CERTIFICATIONS } from '../data/certifications';
 import { EDUCATION } from '../data/education';
 import { EXPERIENCE } from '../data/experience';
+import { PROJECTS, type Project } from '../data/projects';
 import { TECH_STACK } from '../data/techStack';
 import { pathForAnchor } from '../site';
 
 const sections = [
-  { id: 'education', label: 'Academic History', content: AcademicHistory },
+  { id: 'education', label: 'Education', content: AcademicHistory },
   { id: 'skills-experience', label: 'Work History', content: WorkHistory },
-  { id: 'certifications', label: 'Certifications & Credentials', content: Credentials },
+  { id: 'certifications', label: 'Certifications', content: Credentials },
   { id: 'tech-stack', label: 'Tech Stack', content: TechStack },
 ];
 
@@ -20,98 +24,221 @@ export default function AboutStage({ anchor }: { anchor: string }) {
 
   return (
     <div className="about-stage">
-      <div className="portfolio-heading">
-        <ScrollReveal as="h1" id="about-title">About Me</ScrollReveal>
+      <div className="about-profile portfolio-heading">
+        <p className="portfolio-eyebrow">Steward S. Humiwat</p>
+        <ScrollReveal as="h1" id="about-title">About <em>me</em></ScrollReveal>
+        <p className="portfolio-description">
+          I’m a web and mobile developer studying Information Technology at Asian College in Dumaguete City.
+        </p>
+        <p className="portfolio-description">
+          At Sites at Scale, I managed client websites in WordPress and Webflow. I also build apps with React and React Native and explore AI-powered automation.
+        </p>
+        <p className="intro-location"><MapPin size={17} aria-hidden="true" /> Bacong, Philippines</p>
+        <a className="portfolio-text-link" href={pathForAnchor('contact')}>
+          Get in touch <ArrowUpRight aria-hidden="true" size={17} />
+        </a>
       </div>
-      <nav className="work-filters about-sections" aria-label="About sections">
-        {sections.map(section => (
-          <a
-            key={section.id}
-            href={pathForAnchor(section.id)}
-            aria-current={current === section ? 'location' : undefined}
-          >
-            {section.label}
-          </a>
-        ))}
-      </nav>
-      <h3 className="sr-only">{current.label}</h3>
-      <Content />
+      <div className="about-history">
+        <nav className="work-filters about-sections" aria-label="About sections">
+          {sections.map(section => (
+            <a
+              key={section.id}
+              href={pathForAnchor(section.id)}
+              aria-current={current === section ? 'location' : undefined}
+            >
+              {section.label}
+            </a>
+          ))}
+        </nav>
+        <div key={current.id} className="about-section" data-reveal="detail">
+          <h2 className="sr-only">{current.label}</h2>
+          <Content />
+        </div>
+      </div>
     </div>
+  );
+}
+
+interface RecordEntry {
+  title: string;
+  meta: string;
+  details: ReactNode;
+}
+
+function Timeline({ entries }: { entries: RecordEntry[] }) {
+  const [expanded, setExpanded] = useState([0]);
+  const allOpen = expanded.length === entries.length;
+
+  return (
+    <>
+      <div className="record-controls">
+        <span>{entries.length} entries</span>
+        <button type="button" onClick={() => setExpanded(allOpen ? [] : entries.map((_, index) => index))}>
+          {allOpen ? 'Collapse all' : 'Expand all'}
+        </button>
+      </div>
+      <ul className="about-records">
+        {entries.map(({ title, meta, details }, index) => {
+          const open = expanded.includes(index);
+          return (
+            <li key={title} data-open={open}>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={`record-${index}`}
+                  onClick={() => setExpanded(previous => previous.includes(index)
+                    ? previous.filter(value => value !== index)
+                    : [...previous, index])}
+                >
+                  <span><span className="portfolio-meta">{meta}</span>{title}</span>
+                  {open ? <Minus size={19} aria-hidden="true" /> : <Plus size={19} aria-hidden="true" />}
+                </button>
+              </h3>
+              <div id={`record-${index}`} hidden={!open}>
+                {open && <div className="record-content">{details}</div>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }
 
 function WorkHistory() {
-  return (
-    <ul className="about-records">
-      {EXPERIENCE.map(item => (
-        <li key={item.role}>
-          <p className="portfolio-meta">{item.date}</p>
-          <h4>{item.role}</h4>
-          <p>{item.company} · {item.location}</p>
-          <ul>
-            {item.description.map(description => <li key={description}>{description}</li>)}
-          </ul>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function TechStack() {
-  return (
-    <div className="about-stack">
-      {TECH_STACK.map(category => (
-        <div key={category.title}>
-          <h4>{category.title}</h4>
-          <ul className="about-tech-list">
-            {category.items.map(item => (
-              <li key={item.name}>
-                <span>{item.name}</span>
-                {item.yearsOfExperience && <small>{item.yearsOfExperience}</small>}
-                {item.proficiency !== undefined && (
-                  <meter min={0} max={100} value={item.proficiency} aria-label={`${item.name} proficiency`} />
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
+  return <Timeline entries={EXPERIENCE.map(item => ({
+    title: item.role,
+    meta: `${item.date} · ${item.company}`,
+    details: <>
+      <p>{item.location}</p>
+      <ul>{item.description.map(line => <li key={line}>{line}</li>)}</ul>
+    </>,
+  }))} />;
 }
 
 function AcademicHistory() {
-  return (
-    <ul className="about-records">
-      {EDUCATION.map(item => (
-        <li key={item.program}>
-          {item.years && <p className="portfolio-meta">{item.years}</p>}
-          <h4>{item.school}</h4>
-          <p>{item.program}</p>
-          <p className="portfolio-meta">
-            {item.status === 'current' ? item.statusLabel.replace('\uFFFD', '·') : 'Graduated'}
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
+  return <Timeline entries={EDUCATION.map(item => ({
+    title: item.program,
+    meta: item.years,
+    details: <>
+      <p>{item.school}</p>
+      <p className="study-status">{item.status === 'current' ? item.statusLabel : 'Graduated'}</p>
+    </>,
+  }))} />;
 }
 
 function Credentials() {
+  return <Timeline entries={CERTIFICATIONS.map(group => ({
+    title: group.category,
+    meta: `${group.items.length} certificates`,
+    details: (
+      <ul className="about-certificates">
+        {group.items.map(item => (
+          <li key={item.title}>
+            {item.title}{item.issuer && <span className="portfolio-meta"> {item.issuer}</span>}
+          </li>
+        ))}
+      </ul>
+    ),
+  }))} />;
+}
+
+// Link skills only to projects whose documented stack explicitly lists that tool.
+const skillGroups = TECH_STACK.map(group => ({
+  ...group,
+  items: group.items.map(item => ({
+    ...item,
+    examples: PROJECTS.filter(project => project.tech.includes(item.name)),
+  })),
+}));
+
+function TechStack() {
+  const [query, setQuery] = useState('');
+  const [withExamples, setWithExamples] = useState(false);
+  const [viewer, setViewer] = useState<Project[] | null>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const term = query.trim().toLowerCase();
+  const groups = skillGroups.map(group => ({
+    ...group,
+    items: group.items.filter(item => (!withExamples || item.examples.length > 0)
+      && `${group.title} ${item.name}`.toLowerCase().includes(term)),
+  })).filter(group => group.items.length);
+  const count = groups.reduce((total, group) => total + group.items.length, 0);
+
   return (
-    <ul className="about-records">
-      {CERTIFICATIONS.map(group => (
-        <li key={group.category}>
-          <h4>{group.category}</h4>
-          <ul className="about-certificates">
-            {group.items.map(item => (
-              <li key={item.title}>
-                {item.title}{item.issuer && <span className="portfolio-meta"> {item.issuer}</span>}
-              </li>
-            ))}
-          </ul>
-        </li>
-      ))}
-    </ul>
+    <>
+      <div className="skill-controls">
+        <div className="skill-search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            ref={search}
+            type="search"
+            aria-label="Search skills or categories"
+            placeholder="Search skills or categories"
+            value={query}
+            onChange={event => setQuery(event.target.value)}
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => { setQuery(''); search.current?.focus(); }}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <label>
+          <input type="checkbox" checked={withExamples} onChange={event => setWithExamples(event.target.checked)} />
+          With project examples
+        </label>
+        <span role="status" aria-atomic="true">{count} {count === 1 ? 'skill' : 'skills'}</span>
+      </div>
+      {!count && (
+        <div className="filter-empty">
+          <h2>No matching skills</h2>
+          <button type="button" className="portfolio-text-link" onClick={() => {
+            setQuery('');
+            setWithExamples(false);
+            search.current?.focus();
+          }}>Show all skills</button>
+        </div>
+      )}
+      <div className="about-stack">
+        {groups.map(group => (
+          <div key={group.title}>
+            <h3>{group.title}</h3>
+            <ul className="about-tech-list">
+              {group.items.map(item => (
+                <li key={item.name}>
+                  <span>{item.name}</span>
+                  {item.yearsOfExperience && <small>{item.yearsOfExperience}</small>}
+                  {item.proficiency !== undefined && (
+                    <meter min={0} max={100} value={item.proficiency} aria-label={`${item.name} proficiency`} />
+                  )}
+                  {item.examples.length > 0 && (
+                    <button
+                      type="button"
+                      className="skill-examples"
+                      aria-label={`${item.examples.length} ${item.examples.length === 1 ? 'example' : 'examples'} using ${item.name}`}
+                      aria-haspopup="dialog"
+                      onClick={event => {
+                        event.currentTarget.focus({ preventScroll: true });
+                        setViewer(item.examples);
+                      }}
+                    >
+                      <BookOpen size={16} aria-hidden="true" />
+                      {item.examples.length} {item.examples.length === 1 ? 'example' : 'examples'}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {viewer && <ProjectModal projects={viewer} initialProject={viewer[0]} onClose={() => setViewer(null)} />}
+    </>
   );
 }

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
-import { motion } from 'motion/react';
 import { ArrowUpRight, Download, Menu, X } from 'lucide-react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { findScrollable, useStageGestures } from '../hooks/useStageGestures';
@@ -23,11 +22,8 @@ interface Selection {
 
 type HistoryMode = 'push' | 'replace' | 'restore';
 
-const stageDuration = 720;
-const crossfadeDuration = 120;
-const stageTransition = { duration: stageDuration / 1000, ease: [0.16, 1, 0.3, 1] as const };
-const instant = { duration: 0 };
-const desktopQuery = '(min-width: 52rem)';
+const stageDuration = 220;
+const desktopQuery = '(min-width: 58rem)';
 
 function indexForAnchor(stages: readonly Stage[], anchor: string) {
   return stages.findIndex(stage => stage.id === anchor || stage.anchors?.includes(anchor));
@@ -42,8 +38,6 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
   const panels = useRef<(HTMLElement | null)[]>([]);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
   const mobileLinks = useRef<(HTMLAnchorElement | null)[]>([]);
-  const moving = useRef(false);
-  const pending = useRef<{ anchor: string; historyMode: HistoryMode; focus: boolean } | null>(null);
   const stageAnchors = useRef<Record<string, string>>({});
   const [outgoing, setOutgoing] = useState<number | null>(null);
   const [underlineBounds, setUnderlineBounds] = useState<{ x: number; width: number }[]>([]);
@@ -62,25 +56,20 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
 
   const getPanel = useCallback(() => panels.current[current.current.index], []);
 
-  const isMoving = useCallback(() => moving.current, []);
-
   const select = useCallback((anchor: string, historyMode: HistoryMode, focus = false) => {
     const index = indexForAnchor(stages, anchor);
     if (index === -1) return;
 
-    // Finish the current pair of layers before honoring the latest explicit destination.
-    if (moving.current) {
-      if (historyMode !== 'replace') pending.current = { anchor, historyMode, focus };
-      return;
-    }
     const previous = current.current.index !== index ? current.current.index : null;
+    if (previous !== null) getPanel()?.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+    setMenuOpen(false);
     const next = {
       index,
       anchor,
       focus: focus || (index !== current.current.index && !!getPanel()?.contains(document.activeElement)),
     };
-    moving.current = previous !== null;
-    setOutgoing(previous);
+    // An explicit destination always supersedes the previous transition.
+    setOutgoing(reduced ? null : previous);
     current.current = next;
     stageAnchors.current[stages[index].id] = anchor;
     setSelection(next);
@@ -89,27 +78,22 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
     const currentUrl = `${location.pathname}${location.hash}`;
     if (historyMode === 'push' && currentUrl !== path) history.pushState(null, '', path);
     if (historyMode === 'replace' && currentUrl !== path) history.replaceState(null, '', path);
-  }, [getPanel, stages]);
+  }, [getPanel, reduced, stages]);
 
-  const duration = reduced ? crossfadeDuration : stageDuration;
+  const duration = reduced ? 0 : stageDuration;
   useLayoutEffect(() => {
     if (outgoing === null) return;
-    const timer = window.setTimeout(() => {
-      moving.current = false;
-      setOutgoing(null);
-      const destination = pending.current;
-      pending.current = null;
-      if (destination) select(destination.anchor, destination.historyMode, destination.focus);
-    }, duration);
+    // Animation events can be skipped if a preference or stylesheet changes mid-flight.
+    const timer = window.setTimeout(() => setOutgoing(null), reduced ? 0 : duration + 250);
     return () => window.clearTimeout(timer);
-  }, [selection, outgoing, duration, select]);
+  }, [outgoing, duration, reduced]);
 
   const step = useCallback((direction: Direction) => {
     const stage = stages[current.current.index + direction];
     if (stage) select(stage.id, 'replace');
   }, [select, stages]);
 
-  useStageGestures(frame, getPanel, step, isMoving);
+  useStageGestures(frame, getPanel, step);
 
   useEffect(() => {
     const mq = window.matchMedia(desktopQuery);
@@ -182,7 +166,7 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
         ? (anchorFromPath(window.location.pathname) ?? stages[0].id)
         : hash;
       // A history traversal can emit both popstate and hashchange.
-      if (anchor !== current.current.anchor || pending.current) select(anchor, 'restore');
+      if (anchor !== current.current.anchor) select(anchor, 'restore');
     };
     window.addEventListener('popstate', restore);
     window.addEventListener('hashchange', restore);
@@ -197,9 +181,16 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
     if (!panel) return;
     const target = document.getElementById(selection.anchor) ?? panel;
 
-    if (target === panel) panel.scrollTop = 0;
-    else {
-      // Layout coordinates stay stable while the stage is scaled and translated.
+    if (target === panel) {
+      // Keep the choices and the new timeline together when switching on phones.
+      const tabs = panel.querySelector<HTMLElement>('.about-sections');
+      if (tabs?.parentElement && tabs.contains(document.activeElement)) {
+        panel.scrollTop = tabs.parentElement.offsetTop;
+      } else {
+        panel.scrollTop = 0;
+      }
+    } else {
+      // Layout coordinates stay stable while the stage is translated.
       let offset = 0;
       for (let node: HTMLElement | null = target; node && node !== panel; node = node.offsetParent as HTMLElement | null) {
         offset += node.offsetTop;
@@ -251,7 +242,6 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
       if (!direction || !panel) return;
       event.preventDefault();
 
-      if (moving.current) return;
       const scroller = findScrollable(event.target, panel, direction);
       if (scroller) {
         const distance = event.key.startsWith('Page') ? scroller.clientHeight * 0.85 : 48;
@@ -280,8 +270,7 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
     const anchor = indexForAnchor(stages, hash) === -1 ? anchorFromPath(url.pathname) : hash;
     if (!anchor || indexForAnchor(stages, anchor) === -1) return;
     event.preventDefault();
-    setMenuOpen(false);
-    select(anchor, 'push', !link.closest('.stage-navigation'));
+    select(anchor, 'push', !link.closest('.stage-navigation, .about-sections'));
   };
 
   const underline = underlineBounds[selection.index];
@@ -290,16 +279,14 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
     <div ref={frame} className="portfolio-frame" data-menu-open={menuOpen || undefined} onClick={onLinkClick}
       style={{ '--stage-duration': `${duration}ms` } as CSSProperties}>
       <header ref={headerRef} className="portfolio-header">
-        <motion.div
+        <div
           className="stage-progress"
           role="progressbar"
           aria-label="Portfolio section"
           aria-valuemin={0}
           aria-valuemax={stages.length}
           aria-valuenow={selection.index + 1}
-          initial={false}
-          animate={{ transform: `scaleX(${(selection.index + 1) / stages.length})` }}
-          transition={reduced ? instant : stageTransition}
+          style={{ transform: `scaleX(${(selection.index + 1) / stages.length})` }}
         />
         <a
           className="portfolio-skip"
@@ -314,7 +301,12 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
         </a>
         <div className="portfolio-header-inner">
           <a className="portfolio-brand" href={pathForAnchor('home')} onClick={() => setMenuOpen(false)}>
-            sstteward<span aria-hidden="true">.</span>
+            <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true" fill="currentColor">
+              {Array.from({ length: 12 }, (_, i) => (
+                <path key={i} transform={`rotate(${30 * i} 18 18)`} d="M18 18 15 1h6Z" />
+              ))}
+            </svg>
+            sstteward.
           </a>
 
           {isDesktop ? (
@@ -325,19 +317,16 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
                     key={stage.id}
                     ref={element => { links.current[index] = element; }}
                     href={pathForAnchor(stage.id)}
-                    aria-current={index === selection.index ? 'location' : undefined}
+                    aria-current={index === selection.index ? 'page' : undefined}
                   >
-                    <span aria-hidden="true" className="stage-number">{String(index + 1).padStart(2, '0')}</span>
                     {stage.label}
                   </a>
                 ))}
                 {underline && (
-                  <motion.span
+                  <span
                     className="stage-underline"
                     aria-hidden="true"
-                    initial={false}
-                    animate={{ transform: `translate3d(${underline.x}px, 0, 0) scaleX(${underline.width})` }}
-                    transition={reduced ? instant : stageTransition}
+                    style={{ transform: `translate3d(${underline.x}px, 0, 0) scaleX(${underline.width})` }}
                   />
                 )}
               </nav>
@@ -387,7 +376,7 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
                       ref={element => { mobileLinks.current[index] = element; }}
                       href={pathForAnchor(stage.id)}
                       className="mobile-menu-link"
-                      aria-current={index === selection.index ? 'location' : undefined}
+                      aria-current={index === selection.index ? 'page' : undefined}
                     >
                       <span className="mobile-menu-link-main">
                         <span aria-hidden="true" className="stage-number">{String(index + 1).padStart(2, '0')}</span>
@@ -428,6 +417,9 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
               aria-labelledby={`${stage.id}-title`}
               data-active={active}
               data-phase={active && outgoing !== null ? 'enter' : index === outgoing ? 'exit' : undefined}
+              onAnimationEnd={event => {
+                if (event.target === event.currentTarget && index === outgoing) setOutgoing(null);
+              }}
               inert={!active}
               tabIndex={active ? 0 : -1}
               className="portfolio-panel"

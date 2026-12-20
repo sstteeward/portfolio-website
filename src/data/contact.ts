@@ -51,3 +51,8 @@ export const CONTACT_LINKS: ContactLink[] = [
     iconBg: 'bg-[#F5F5F5]',
   },
 ];
+
+const profileLabels: Record<string, string> = { LINKEDIN: 'LinkedIn', GITHUB: 'GitHub', FACEBOOK: 'Facebook' };
+export const SOCIAL_LINKS = CONTACT_LINKS
+  .filter(link => link.title in profileLabels)
+  .map(link => ({ ...link, label: profileLabels[link.title] }));

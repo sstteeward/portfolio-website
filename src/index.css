@@ -1,17 +1,29 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Open+Sans:wght@500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Lato", Arial, sans-serif;
-  --font-mono: "Open Sans", Arial, sans-serif;
-  --font-display: "Dream Orphans", "Lato", sans-serif;
+  --font-sans: "DM Sans", Arial, sans-serif;
+  --font-display: "Newsreader", Georgia, serif;
 }
 
 @font-face {
-  font-family: "Dream Orphans";
-  src: url('./assets/fonts/dream-orphans.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
+  font-family: "DM Sans";
+  src: url('./assets/fonts/dm-sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url('./assets/fonts/newsreader.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url('./assets/fonts/newsreader-italic.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: italic;
   font-display: swap;
 }
 
@@ -54,9 +66,8 @@ body {
 /* ── Respect reduced-motion preference ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
@@ -65,7 +76,6 @@ body {
 *:focus-visible {
   outline: 2px solid #111111;
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 /* ── Global minimalist scrollbar ── */
@@ -136,14 +146,4 @@ body {
 .scroll-fade-mask {
   mask-image: linear-gradient(to bottom, black 0%, black 85%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 85%, transparent 100%);
-}
-
-/* ── Typing cursor blink ── */
-@keyframes cursor-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.animate-cursor-blink {
-  animation: cursor-blink 0.8s ease-in-out infinite;
 }

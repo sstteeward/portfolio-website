@@ -1,36 +1,112 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowUp, Send } from 'lucide-react';
+import { ArrowUp, Check, CircleAlert, CircleCheck, Send } from 'lucide-react';
 import ScrollReveal from '../components/react-bits/ScrollReveal';
-import { CONTACT_LINKS } from '../data/contact';
+import { CONTACT_LINKS, SOCIAL_LINKS } from '../data/contact';
 
 const email = CONTACT_LINKS.find(link => link.title === 'EMAIL')!;
-const socialLabels: Record<string, string> = { LINKEDIN: 'LinkedIn', GITHUB: 'GitHub', FACEBOOK: 'Facebook' };
-const socialLinks = CONTACT_LINKS.filter(link => link.title in socialLabels);
+const topics = [
+  { label: 'Job opportunity', subject: 'Job opportunity' },
+  { label: 'Web project', subject: 'Web development inquiry' },
+  { label: 'Mobile app', subject: 'Mobile app project' },
+  { label: 'AI & automation', subject: 'AI and automation inquiry' },
+];
+const requiredMessages = {
+  name: 'Enter your name.',
+  email: 'Enter your email address.',
+  subject: 'Add a subject.',
+  message: 'Write a message.',
+};
+type Field = keyof typeof requiredMessages;
+type Errors = Partial<Record<Field, string>>;
+type Status = 'idle' | 'sending' | 'success' | 'unconfirmed' | 'rejected' | 'invalid';
+
+function fieldError(control: HTMLInputElement | HTMLTextAreaElement) {
+  if (!control.value.trim()) return requiredMessages[control.name as Field];
+  if (control.validity.typeMismatch) return 'Use an address like you@example.com.';
+}
 
 export default function Contact() {
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'sending' | 'success' | 'unconfirmed' | 'rejected' | 'invalid'>('idle');
+  const [submitStatus, setSubmitStatus] = useState<Status>('idle');
+  const [errors, setErrors] = useState<Errors>({});
   const [draftLink, setDraftLink] = useState(email.href);
+  const [topic, setTopic] = useState<typeof topics[number] | null>(null);
+  const [customSubject, setCustomSubject] = useState('');
+  const inFlight = useRef(false);
+  const attempted = useRef(false);
+  const feedback = useRef<HTMLDivElement>(null);
   const sending = submitStatus === 'sending';
+  const failed = submitStatus === 'rejected' || submitStatus === 'unconfirmed';
+
+  useEffect(() => {
+    if (submitStatus !== 'idle' && submitStatus !== 'invalid') {
+      feedback.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [submitStatus]);
+
+  function fieldProps(name: Field) {
+    return {
+      id: `contact-${name}`,
+      name,
+      required: true,
+      readOnly: sending,
+      'aria-invalid': errors[name] ? true : undefined,
+      'aria-describedby': errors[name] ? `${name}-error` : undefined,
+      onChange(event: FormEvent<HTMLInputElement | HTMLTextAreaElement>) {
+        if (name === 'subject') {
+          setTopic(null);
+          setCustomSubject(event.currentTarget.value);
+        }
+        if (attempted.current) setErrors({ ...errors, [name]: fieldError(event.currentTarget) });
+        if (!sending) setSubmitStatus('idle');
+      },
+    };
+  }
+
+  function chooseTopic(choice: typeof topics[number]) {
+    if (inFlight.current) return;
+    // Keep a typed draft available when a suggestion is toggled off.
+    const next = choice === topic ? null : choice;
+    setTopic(next);
+    setErrors(previous => ({
+      ...previous,
+      subject: attempted.current && !next && !customSubject.trim() ? requiredMessages.subject : undefined,
+    }));
+    setSubmitStatus('idle');
+  }
 
   const sendEmail = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (sending) return;
+    if (inFlight.current) return;
 
     const form = event.currentTarget;
+    attempted.current = true;
     const data = new FormData(form);
     const field = (name: string) => String(data.get(name) ?? '').trim();
+    const invalid: Errors = {};
+    let first: HTMLInputElement | HTMLTextAreaElement | undefined;
+    for (const key of Object.keys(requiredMessages) as Field[]) {
+      const input = form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement;
+      const error = fieldError(input);
+      if (error) {
+        invalid[key] = error;
+        first ??= input;
+      }
+    }
+    setErrors(invalid);
+    if (first || field('_honey')) {
+      setSubmitStatus('invalid');
+      first?.focus();
+      return;
+    }
+
     const name = field('name');
     const replyTo = field('email');
     const subject = field('subject');
     const message = field('message');
-    if (!name || !replyTo || !subject || !message || field('_honey')) {
-      setSubmitStatus('invalid');
-      return;
-    }
-
     const body = `${message}\n\n${name}\n${replyTo}`;
     setDraftLink(`${email.href}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
+    inFlight.current = true;
     setSubmitStatus('sending');
     try {
       const response = await fetch(`https://formsubmit.co/ajax/${email.value}`, {
@@ -50,22 +126,24 @@ export default function Contact() {
         return;
       }
       form.reset();
+      attempted.current = false;
+      setCustomSubject('');
+      setTopic(null);
       setSubmitStatus('success');
     } catch {
       setSubmitStatus('unconfirmed');
+    } finally {
+      inFlight.current = false;
     }
   };
 
   return (
     <div className="contact-stage">
-      <div className="portfolio-heading">
-        <p className="portfolio-eyebrow" data-reveal="eyebrow">Contact</p>
-        <ScrollReveal as="h1" id="contact-title">Get in Touch</ScrollReveal>
-        <ScrollReveal>I'm open to roles and projects in web development, AI, and automation.</ScrollReveal>
-      </div>
-
       <div className="contact-layout">
-        <div data-reveal="detail">
+        <div className="portfolio-heading">
+          <p className="portfolio-eyebrow">Contact</p>
+          <ScrollReveal as="h1" id="contact-title">Get in <em>touch</em></ScrollReveal>
+          <ScrollReveal className="portfolio-description">I’m open to roles and projects in web development, AI and automation.</ScrollReveal>
           <dl className="contact-details">
             <div>
               <dt>Email</dt>
@@ -80,72 +158,87 @@ export default function Contact() {
               <dd><a href="tel:+639659080925" className="portfolio-text-link">0965 908 0925</a></dd>
             </div>
           </dl>
-          <nav className="contact-socials" aria-label="Social profiles">
-            {socialLinks.map(link => (
-              <a
-                key={link.title}
-                href={link.href}
-                aria-label={socialLabels[link.title]}
-                title={socialLabels[link.title]}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <link.icon aria-hidden="true" size={22} />
+          <nav className="social-links" aria-label="Social profiles">
+            {SOCIAL_LINKS.map(link => (
+              <a key={link.title} href={link.href} aria-label={link.label} title={link.label} target="_blank" rel="noopener noreferrer">
+                <link.icon aria-hidden="true" size={21} />
               </a>
             ))}
           </nav>
         </div>
 
-        <form
-          onSubmit={sendEmail}
-          onInput={() => setSubmitStatus('idle')}
-          aria-busy={sending}
-          className="portfolio-form contact-form"
-          data-reveal="media"
-        >
-          <input type="text" name="_honey" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
-          <div className="contact-form-pair">
-            <label>
-              Name
-              <input type="text" name="name" autoComplete="name" required maxLength={100} readOnly={sending} placeholder="Full name" />
-            </label>
-            <label>
-              Email
-              <input type="email" name="email" autoComplete="email" required maxLength={254} readOnly={sending} placeholder="you@example.com" />
-            </label>
-          </div>
-          <label>
-            Subject
-            <input type="text" name="subject" required maxLength={150} readOnly={sending} placeholder="Project inquiry" />
-          </label>
-          <label>
-            Message
-            <textarea name="message" required rows={4} maxLength={5000} readOnly={sending} placeholder="Describe the role or project" />
-          </label>
-          <button type="submit" className="portfolio-button" disabled={sending}>
-            {sending ? 'Sending…' : 'Send Message'} <Send aria-hidden="true" size={16} />
-          </button>
-          <div role="status" className="portfolio-description">
+        <div className="contact-compose" data-reveal="detail">
+          <form onSubmit={sendEmail} noValidate aria-busy={sending} aria-label="Send a message" className="contact-form">
+            <input type="text" name="_honey" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
+            <p>Name, email, subject and message are required.</p>
+            <div className="contact-form-pair">
+              <div>
+                <label htmlFor="contact-name">Name</label>
+                <input type="text" {...fieldProps('name')} autoComplete="name" maxLength={100} placeholder="Full name" />
+                <span id="name-error">{errors.name}</span>
+              </div>
+              <div>
+                <label htmlFor="contact-email">Email</label>
+                <input type="email" {...fieldProps('email')} autoComplete="email" maxLength={254} placeholder="you@example.com" />
+                <span id="email-error">{errors.email}</span>
+              </div>
+            </div>
+            <fieldset className="topic-choices" disabled={sending}>
+              <legend>Topic <span>(optional)</span></legend>
+              <div>
+                {topics.map(choice => (
+                  <button
+                    key={choice.label}
+                    type="button"
+                    aria-pressed={topic === choice}
+                    aria-controls="contact-subject"
+                    onClick={() => chooseTopic(choice)}
+                  >
+                    {topic === choice && <Check size={15} aria-hidden="true" />}
+                    {choice.label}
+                  </button>
+                ))}
+              </div>
+              <p role="status" aria-atomic="true">
+                {topic
+                  ? customSubject ? 'Select again to restore your subject.' : 'Subject filled in. You can edit it below.'
+                  : 'Choose a topic to fill in the subject, or write your own.'}
+              </p>
+            </fieldset>
+            <div>
+              <label htmlFor="contact-subject">Subject</label>
+              <input type="text" {...fieldProps('subject')} value={topic?.subject ?? customSubject} maxLength={150} placeholder="Project inquiry" />
+              <span id="subject-error">{errors.subject}</span>
+            </div>
+            <div>
+              <label htmlFor="contact-message">Message</label>
+              <textarea {...fieldProps('message')} rows={4} maxLength={5000} placeholder="Describe the role or project" />
+              <span id="message-error">{errors.message}</span>
+            </div>
+            <button type="submit" className="portfolio-button" aria-disabled={sending}>
+              {sending ? 'Sending…' : 'Send message'} <Send aria-hidden="true" size={16} />
+            </button>
+          </form>
+          <div ref={feedback} role="status" aria-atomic="true" className="form-status" data-status={submitStatus}>
             {sending && 'Waiting for confirmation. Please keep this page open.'}
-            {submitStatus === 'success' && 'Thank you. Your message was submitted.'}
-            {submitStatus === 'invalid' && 'Please complete all fields before sending.'}
-            {submitStatus === 'rejected' && 'Your message was not accepted. Please try again or '}
-            {submitStatus === 'unconfirmed' && 'Submission could not be confirmed. Your message may have arrived. You can '}
-            {(submitStatus === 'rejected' || submitStatus === 'unconfirmed') && (
-              <><a className="portfolio-text-link" href={draftLink}>open your draft in email</a>.</>
+            {submitStatus === 'success' && <><CircleCheck aria-hidden="true" size={18} /> Thank you. Your message was submitted.</>}
+            {submitStatus === 'invalid' && 'Please check the highlighted fields.'}
+            {failed && (
+              <>
+                <CircleAlert aria-hidden="true" size={18} />
+                {submitStatus === 'rejected'
+                  ? 'Your message was not accepted. Please try again or '
+                  : 'Delivery is unconfirmed. Your message may have arrived. You can '}
+                <a href={draftLink}>open your draft in email</a>.
+              </>
             )}
           </div>
-        </form>
+        </div>
       </div>
 
       <footer className="portfolio-footer">
-        <div>
-          <p>Building digital experiences.</p>
-          <small>© {new Date().getFullYear()} Steward Humiwat. All rights reserved.</small>
-        </div>
-        <div className="portfolio-inline-nav">
-          <a href="/" className="portfolio-text-link">Back to top <ArrowUp aria-hidden="true" size={15} /></a>
-        </div>
+        <small>© {new Date().getFullYear()} Steward Humiwat. All rights reserved.</small>
+        <a href="/" className="portfolio-text-link">Back to top <ArrowUp aria-hidden="true" size={16} /></a>
       </footer>
     </div>
   );

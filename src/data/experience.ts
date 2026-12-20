@@ -28,21 +28,21 @@ export const EXPERIENCE: Experience[] = [
     ],
   },
   {
-    role: "IT Support Intern",
-    company: "ECE Contact Centers",
-    location: "Taclobo, Dumaguete City",
-    date: "June – July 2024",
-    description: [
-      "Maintained computers and wired Ethernet plugs."
-    ],
-  },
-  {
     role: "AI Trainer",
     company: "Outlier AI",
     location: "Downtown Dumaguete City",
     date: "September – December 2024",
     description: [
       "Piloted browser trajectories for the Bubble Tea project."
+    ],
+  },
+  {
+    role: "IT Support Intern",
+    company: "ECE Contact Centers",
+    location: "Taclobo, Dumaguete City",
+    date: "June – July 2024",
+    description: [
+      "Maintained computers and wired Ethernet plugs."
     ],
   },
   {
