@@ -16,8 +16,7 @@ function Portrait() {
       <div className="portrait-crop">
         <img src={profileImg} alt="Steward S. Humiwat in a suit and tie" width={1720} height={2661} fetchPriority="high" />
       </div>
-      <figcaption className="intro-seal">
-        <span className="sr-only">Open to work</span>
+      <a className="intro-seal" href={pathForAnchor('contact')} aria-label="Open to work — get in touch">
         <svg viewBox="0 0 120 120" aria-hidden="true">
           <defs>
             <path id="seal-ring" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1 -84 0" />
@@ -28,7 +27,7 @@ function Portrait() {
           <circle cx="106" cy="60" r="2.1" />
         </svg>
         <CodeXml size={46} strokeWidth={1.4} aria-hidden="true" />
-      </figcaption>
+      </a>
     </figure>
   );
 }

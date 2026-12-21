@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
-import { ArrowUp, Check, CircleAlert, CircleCheck, Send } from 'lucide-react';
+import type { FocusEvent, FormEvent } from 'react';
+import { ArrowDown, ArrowUp, Check, CircleAlert, CircleCheck, Copy, Send } from 'lucide-react';
 import ScrollReveal from '../components/react-bits/ScrollReveal';
 import { CONTACT_LINKS, SOCIAL_LINKS } from '../data/contact';
 
 const email = CONTACT_LINKS.find(link => link.title === 'EMAIL')!;
 const topics = [
-  { label: 'Job opportunity', subject: 'Job opportunity' },
-  { label: 'Web project', subject: 'Web development inquiry' },
-  { label: 'Mobile app', subject: 'Mobile app project' },
-  { label: 'AI & automation', subject: 'AI and automation inquiry' },
+  { label: 'Job opportunity', subject: 'Job opportunity', prompt: 'What would the role involve?' },
+  { label: 'Web project', subject: 'Web development inquiry', prompt: 'What should visitors be able to do on your site?' },
+  { label: 'Mobile app', subject: 'Mobile app project', prompt: 'Who is the app for, and what should it help them do?' },
+  { label: 'AI & automation', subject: 'AI and automation inquiry', prompt: 'Which task would you like to automate?' },
 ];
 const requiredMessages = {
   name: 'Enter your name.',
@@ -32,17 +32,35 @@ export default function Contact() {
   const [draftLink, setDraftLink] = useState(email.href);
   const [topic, setTopic] = useState<typeof topics[number] | null>(null);
   const [customSubject, setCustomSubject] = useState('');
+  const [messageLength, setMessageLength] = useState(0);
+  const [copyStatus, setCopyStatus] = useState('');
   const inFlight = useRef(false);
   const attempted = useRef(false);
   const feedback = useRef<HTMLDivElement>(null);
+  const nameField = useRef<HTMLInputElement>(null);
   const sending = submitStatus === 'sending';
   const failed = submitStatus === 'rejected' || submitStatus === 'unconfirmed';
 
   useEffect(() => {
-    if (submitStatus !== 'idle' && submitStatus !== 'invalid') {
+    if (submitStatus !== 'idle' && submitStatus !== 'invalid' && !feedback.current?.closest('[inert]')) {
       feedback.current?.scrollIntoView({ block: 'nearest' });
     }
   }, [submitStatus]);
+
+  useEffect(() => {
+    if (!copyStatus) return;
+    const timer = window.setTimeout(() => setCopyStatus(''), 3500);
+    return () => window.clearTimeout(timer);
+  }, [copyStatus]);
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(email.value);
+      setCopyStatus('Copied');
+    } catch {
+      setCopyStatus('Select the address to copy it.');
+    }
+  }
 
   function fieldProps(name: Field) {
     return {
@@ -52,7 +70,12 @@ export default function Contact() {
       readOnly: sending,
       'aria-invalid': errors[name] ? true : undefined,
       'aria-describedby': errors[name] ? `${name}-error` : undefined,
+      onFocus(event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
+        // Native Tab scrolling can leave just the top edge of the message field visible.
+        event.currentTarget.scrollIntoView({ block: 'nearest' });
+      },
       onChange(event: FormEvent<HTMLInputElement | HTMLTextAreaElement>) {
+        if (name === 'message') setMessageLength(event.currentTarget.value.length);
         if (name === 'subject') {
           setTopic(null);
           setCustomSubject(event.currentTarget.value);
@@ -127,7 +150,9 @@ export default function Contact() {
       }
       form.reset();
       attempted.current = false;
+      setMessageLength(0);
       setCustomSubject('');
+      setDraftLink(email.href);
       setTopic(null);
       setSubmitStatus('success');
     } catch {
@@ -144,10 +169,23 @@ export default function Contact() {
           <p className="portfolio-eyebrow">Contact</p>
           <ScrollReveal as="h1" id="contact-title">Get in <em>touch</em></ScrollReveal>
           <ScrollReveal className="portfolio-description">I’m open to roles and projects in web development, AI and automation.</ScrollReveal>
+          <button type="button" className="portfolio-text-link write-message" aria-controls="contact-name"
+            onClick={() => {
+              nameField.current?.focus({ preventScroll: true });
+              nameField.current?.form?.scrollIntoView({ block: 'start' });
+            }}>
+            Write a message <ArrowDown aria-hidden="true" size={16} />
+          </button>
           <dl className="contact-details">
             <div>
               <dt>Email</dt>
-              <dd><a href={email.href} className="portfolio-text-link">{email.value}</a></dd>
+              <dd className="contact-address">
+                <a href={email.href} className="portfolio-text-link">{email.value}</a>
+                <button type="button" aria-label="Copy email address" title="Copy email address" onClick={copyEmail}>
+                  {copyStatus === 'Copied' ? <Check aria-hidden="true" size={18} /> : <Copy aria-hidden="true" size={18} />}
+                </button>
+                <span role="status">{copyStatus}</span>
+              </dd>
             </div>
             <div>
               <dt>Location</dt>
@@ -170,11 +208,14 @@ export default function Contact() {
         <div className="contact-compose" data-reveal="detail">
           <form onSubmit={sendEmail} noValidate aria-busy={sending} aria-label="Send a message" className="contact-form">
             <input type="text" name="_honey" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
-            <p>Name, email, subject and message are required.</p>
+            <div className="compose-heading">
+              <h2>Send a message</h2>
+              <p>Name, email, subject and message are required.</p>
+            </div>
             <div className="contact-form-pair">
               <div>
                 <label htmlFor="contact-name">Name</label>
-                <input type="text" {...fieldProps('name')} autoComplete="name" maxLength={100} placeholder="Full name" />
+                <input type="text" ref={nameField} {...fieldProps('name')} autoComplete="name" maxLength={100} placeholder="Full name" />
                 <span id="name-error">{errors.name}</span>
               </div>
               <div>
@@ -211,8 +252,12 @@ export default function Contact() {
               <span id="subject-error">{errors.subject}</span>
             </div>
             <div>
-              <label htmlFor="contact-message">Message</label>
-              <textarea {...fieldProps('message')} rows={4} maxLength={5000} placeholder="Describe the role or project" />
+              <div className="message-label">
+                <label htmlFor="contact-message">Message</label>
+                <span id="message-count">{messageLength.toLocaleString()} / 5,000</span>
+              </div>
+              <textarea {...fieldProps('message')} aria-describedby={errors.message ? 'message-error message-count' : 'message-count'}
+                rows={4} maxLength={5000} placeholder={topic?.prompt ?? 'Describe the role or project'} />
               <span id="message-error">{errors.message}</span>
             </div>
             <button type="submit" className="portfolio-button" aria-disabled={sending}>

@@ -21,7 +21,7 @@ export default function WorkBreadcrumbs({ filter, onNavigate }: WorkBreadcrumbsP
             if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate('All');
           }}>Portfolio</a>
           <ChevronRight size={13} aria-hidden="true" />
-          <span aria-current="page">{filter}</span>
+          <span aria-current="page">{filter === 'Works' ? 'Client work' : filter}</span>
         </>
       )}
     </nav>

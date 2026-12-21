@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowUpRight, BookOpen, MapPin, Minus, Plus, Search, X } from 'lucide-react';
 import ScrollReveal from '../components/react-bits/ScrollReveal';
 import ProjectModal from '../components/ui/ProjectModal';
@@ -18,9 +18,38 @@ const sections = [
 
 export const aboutAnchors = sections.map(section => section.id);
 
+function moveSection(event: KeyboardEvent<HTMLAnchorElement>, index: number) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: sections.length - 1 }[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  const links = event.currentTarget.closest('nav')?.querySelectorAll('a');
+  if (links) links[(next + links.length) % links.length].focus();
+}
+
+function examplesFor(tool: string) {
+  return PROJECTS.filter(project => project.tech.includes(tool));
+}
+
 export default function AboutStage({ anchor }: { anchor: string }) {
   const current = sections.find(section => section.id === anchor) ?? sections[0];
   const Content = current.content;
+  const [examples, setExamples] = useState<Project[] | null>(null);
+
+  function toolLink(tool: string) {
+    const projects = examplesFor(tool);
+    if (!projects.length) return tool;
+    return (
+      <button type="button" className="about-tool" aria-haspopup="dialog"
+        aria-label={`${tool} project examples`} title={`See work using ${tool}`}
+        onClick={event => {
+          event.currentTarget.focus({ preventScroll: true });
+          setExamples(projects);
+        }}>
+        {tool}
+      </button>
+    );
+  }
 
   return (
     <div className="about-stage">
@@ -31,7 +60,7 @@ export default function AboutStage({ anchor }: { anchor: string }) {
           I’m a web and mobile developer studying Information Technology at Asian College in Dumaguete City.
         </p>
         <p className="portfolio-description">
-          At Sites at Scale, I managed client websites in WordPress and Webflow. I also build apps with React and React Native and explore AI-powered automation.
+          At Sites at Scale, I managed client websites in {toolLink('WordPress')} and {toolLink('Webflow')}. I also build apps with {toolLink('React')} and {toolLink('React Native')} and explore AI-powered automation.
         </p>
         <p className="intro-location"><MapPin size={17} aria-hidden="true" /> Bacong, Philippines</p>
         <a className="portfolio-text-link" href={pathForAnchor('contact')}>
@@ -40,10 +69,11 @@ export default function AboutStage({ anchor }: { anchor: string }) {
       </div>
       <div className="about-history">
         <nav className="work-filters about-sections" aria-label="About sections">
-          {sections.map(section => (
+          {sections.map((section, index) => (
             <a
               key={section.id}
               href={pathForAnchor(section.id)}
+              onKeyDown={event => moveSection(event, index)}
               aria-current={current === section ? 'location' : undefined}
             >
               {section.label}
@@ -52,9 +82,10 @@ export default function AboutStage({ anchor }: { anchor: string }) {
         </nav>
         <div key={current.id} className="about-section" data-reveal="detail">
           <h2 className="sr-only">{current.label}</h2>
-          <Content />
+          <Content onExamples={setExamples} />
         </div>
       </div>
+      {examples && <ProjectModal projects={examples} initialProject={examples[0]} onClose={() => setExamples(null)} />}
     </div>
   );
 }
@@ -72,7 +103,7 @@ function Timeline({ entries }: { entries: RecordEntry[] }) {
   return (
     <>
       <div className="record-controls">
-        <span>{entries.length} entries</span>
+        <span>{expanded.length} of {entries.length} expanded</span>
         <button type="button" onClick={() => setExpanded(allOpen ? [] : entries.map((_, index) => index))}>
           {allOpen ? 'Collapse all' : 'Expand all'}
         </button>
@@ -149,14 +180,13 @@ const skillGroups = TECH_STACK.map(group => ({
   ...group,
   items: group.items.map(item => ({
     ...item,
-    examples: PROJECTS.filter(project => project.tech.includes(item.name)),
+    examples: examplesFor(item.name),
   })),
 }));
 
-function TechStack() {
+function TechStack({ onExamples }: { onExamples: (projects: Project[]) => void }) {
   const [query, setQuery] = useState('');
   const [withExamples, setWithExamples] = useState(false);
-  const [viewer, setViewer] = useState<Project[] | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const term = query.trim().toLowerCase();
   const groups = skillGroups.map(group => ({
@@ -225,7 +255,7 @@ function TechStack() {
                       aria-haspopup="dialog"
                       onClick={event => {
                         event.currentTarget.focus({ preventScroll: true });
-                        setViewer(item.examples);
+                        onExamples(item.examples);
                       }}
                     >
                       <BookOpen size={16} aria-hidden="true" />
@@ -238,7 +268,6 @@ function TechStack() {
           </div>
         ))}
       </div>
-      {viewer && <ProjectModal projects={viewer} initialProject={viewer[0]} onClose={() => setViewer(null)} />}
     </>
   );
 }

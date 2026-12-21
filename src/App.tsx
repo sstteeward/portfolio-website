@@ -15,7 +15,8 @@ const stages: Stage[] = [
   { id: 'home', label: 'Intro', content: <Hero /> },
   { id: 'projects', label: 'Projects & Works', content: <Projects /> },
   { id: 'about', label: 'About', anchors: aboutAnchors, content: anchor => <AboutStage anchor={anchor} /> },
-  { id: 'contact', label: 'Contact', content: <Contact /> },
+  // Keep drafts and pending submissions in this tab while visitors move between sections.
+  { id: 'contact', label: 'Contact', keepMounted: true, content: <Contact /> },
 ];
 
 export default function App() {

@@ -11,6 +11,7 @@ export interface Stage {
   id: string;
   label: string;
   anchors?: string[];
+  keepMounted?: boolean;
   content: ReactNode | ((anchor: string) => ReactNode);
 }
 
@@ -22,7 +23,7 @@ interface Selection {
 
 type HistoryMode = 'push' | 'replace' | 'restore';
 
-const stageDuration = 220;
+const stageDuration = 180;
 const desktopQuery = '(min-width: 58rem)';
 
 function indexForAnchor(stages: readonly Stage[], anchor: string) {
@@ -61,7 +62,9 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
     if (index === -1) return;
 
     const previous = current.current.index !== index ? current.current.index : null;
-    if (previous !== null) getPanel()?.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+    if (anchor !== current.current.anchor) {
+      getPanel()?.querySelector<HTMLDialogElement>('dialog[open]')?.close();
+    }
     setMenuOpen(false);
     const next = {
       index,
@@ -217,7 +220,7 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
           const next = event.key === 'Home' ? 0 : event.key === 'End' ? stages.length - 1
             : mobileIndex + (event.key === 'ArrowUp' ? -1 : 1);
           event.preventDefault();
-          if (stages[next]) mobileLinks.current[next]?.focus({ preventScroll: true });
+          mobileLinks.current[(next + stages.length) % stages.length]?.focus();
         }
         return;
       }
@@ -232,9 +235,10 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? stages.length - 1
           : navIndex + (event.key === 'ArrowLeft' ? -1 : 1);
         event.preventDefault();
-        if (event.repeat || !stages[next]) return;
-        links.current[next]?.focus({ preventScroll: true });
-        select(stages[next].id, 'push');
+        if (event.repeat) return;
+        const destination = (next + stages.length) % stages.length;
+        links.current[destination]?.focus({ preventScroll: true });
+        select(stages[destination].id, 'push');
         return;
       }
 
@@ -409,12 +413,13 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
       <main className="portfolio-main" data-direction={outgoing !== null && selection.index < outgoing ? 'up' : 'down'}>
         {stages.map((stage, index) => {
           const active = index === selection.index;
+          const mounted = active || index === outgoing || (stage.keepMounted && !!stageAnchors.current[stage.id]);
           return (
             <section
               key={stage.id}
               ref={element => { panels.current[index] = element; }}
               id={stage.id}
-              aria-labelledby={`${stage.id}-title`}
+              aria-labelledby={mounted ? `${stage.id}-title` : undefined}
               data-active={active}
               data-phase={active && outgoing !== null ? 'enter' : index === outgoing ? 'exit' : undefined}
               onAnimationEnd={event => {
@@ -424,7 +429,7 @@ export default function Layout({ stages }: { stages: readonly Stage[] }) {
               tabIndex={active ? 0 : -1}
               className="portfolio-panel"
             >
-              {(active || index === outgoing) && (
+              {mounted && (
                 <div className="portfolio-content">
                   {typeof stage.content === 'function'
                     ? stage.content(stageAnchors.current[stage.id] ?? stage.id)

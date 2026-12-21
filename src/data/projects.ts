@@ -28,10 +28,10 @@ export const PROJECTS: Project[] = [
   {
     title: 'All Flooring Adelaide',
     problem: 'How can homeowners and businesses explore flooring options and get advice for their space?',
-    summary: 'My first major Webflow project helps Adelaide customers explore flooring options and ask for advice.',
+    summary: 'My first major Webflow task helps Adelaide customers explore flooring options and ask for advice.',
     category: 'Works',
     role: 'Web Developer',
-    desc: 'All Flooring Adelaide was my first major Webflow project. The site guides visitors through carpet, vinyl, timber and laminate options, with links to contact the team about installation or repairs.',
+    desc: 'All Flooring Adelaide was my first major Webflow task. The site guides visitors through carpet, vinyl, timber and laminate options, with links to contact the team about installation or repairs.',
     tech: ['Webflow'],
     link: 'https://all-flooring-adelaide.webflow.io/',
     github: '#',
@@ -129,6 +129,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: 'Asian College Speech Recognition Software',
+    problem: 'How can someone dictate text and have it read aloud in a browser?',
     role: 'Web Developer',
     summary: 'A browser app for converting speech to text and reading text aloud.',
     category: 'Projects',
@@ -143,6 +144,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: 'Order Management System',
+    problem: 'How could students sign in and place a cafeteria order on a phone?',
     role: 'UI Design',
     summary: 'A Figma wireframe and flowchart for a cafeteria ordering app.',
     category: 'Projects',
@@ -157,6 +159,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: 'Portfolio Website',
+    problem: 'How can visitors explore my projects and find my contact information in one place?',
     role: 'Web Development',
     summary: 'A React portfolio created as a laboratory activity.',
     category: 'Projects',
